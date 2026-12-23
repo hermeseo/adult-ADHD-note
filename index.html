@@ -1371,8 +1371,8 @@ const SCALE_DEFS = [
     key: 'DIVA-5',
     label: 'DIVA-5',
     full: 'DIVA-5 (성인 ADHD 진단 면담)',
-    presets: [],
-    placeholder: ''
+    presets: ['시행 완료 (기준 충족)', '성인기 부주의·과잉충동 충족', '성인기 부주의 우세 충족', '성인기 과잉·충동 우세 충족'],
+    placeholder: '예: 성인기 부주의 7/9, 과잉·충동 4/9 / 아동기 부주의 6/9'
   }
 ];
 
@@ -1504,12 +1504,8 @@ function getScaleSummaryLines() {
   const lines = [];
   SCALE_DEFS.forEach(def => {
     if (!state.selectedScales.includes(def.key)) return;
-    if (def.key === 'DIVA-5') {
-      lines.push(getDivaScaleLine());
-    } else {
-      const val = (state.scaleResults[def.key] || '').trim();
-      lines.push(val ? `${def.label}: ${val}` : `${def.label}: 시행 완료`);
-    }
+    const val = (state.scaleResults[def.key] || '').trim();
+    lines.push(val ? `${def.label}: ${val}` : `${def.label}: 시행 완료`);
   });
   if (state.otherScale.trim()) lines.push(state.otherScale.trim());
   return lines;
@@ -1622,17 +1618,6 @@ function renderScales() {
     return;
   }
   detailWrap.innerHTML = activeDefs.map(def => {
-    if (def.key === 'DIVA-5') {
-      return `
-        <div class="helper-box" style="margin-top:8px;">
-          <div class="helper-title" style="margin-bottom:6px;">
-            <span>${escapeHtml(def.full)}</span>
-            <span class="badge blue">자동 연동</span>
-          </div>
-          <input type="text" id="divaPreviewLine" readonly value="${escapeHtml(getDivaScaleLine())}" style="font-size:13px;background:var(--card);color:var(--quiet);">
-        </div>
-      `;
-    }
     if (def.key === 'K-AARS') {
       const totalRaw = state.kaarsTotal != null ? String(state.kaarsTotal) : '';
       const totalSt = getKaarsTotalStatus(totalRaw);
