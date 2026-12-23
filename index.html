@@ -1178,7 +1178,7 @@ const ONSET_GROUPS = [
     group: '아동기 부주의 증상',
     items: [
       '학교과제·시험에서 문제를 잘 읽지 않아 부주의한 실수를 함',
-      '시험지 뒷면을 풀지 않거나 답을 검토하지 않음',
+      '시험·과제에서 문항을 누락하거나 검토 없이 제출함',
       '학업·놀이 중 지속 집중이 어렵고 쉽게 산만해짐',
       '부모님·선생님이 말씀하실 때 멍하거나 듣지 않는 듯 보임',
       '눈을 마주치거나 목소리를 높여야 경청하고 질문을 반복해야 함',
@@ -1543,8 +1543,6 @@ function renderStatus() {
     }
   }
 
-  const divaLineEl = document.getElementById('divaPreviewLine');
-  if (divaLineEl) divaLineEl.value = getDivaScaleLine();
 }
 
 function renderCodes() {
