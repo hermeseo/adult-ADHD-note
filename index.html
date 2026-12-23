@@ -582,75 +582,6 @@
     color: var(--on-key);
   }
 
-  /* DIVA Accordion Item */
-  .diva-item {
-    background: var(--card);
-    border-radius: var(--radius-card);
-    margin-bottom: 10px;
-    overflow: hidden;
-  }
-  .diva-head {
-    width: 100%;
-    appearance: none;
-    border: none;
-    background: transparent;
-    color: var(--text);
-    padding: 14px 16px;
-    min-height: 58px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    text-align: left;
-    font-family: inherit;
-    cursor: pointer;
-  }
-  .diva-head:active { opacity: 0.8; }
-  .diva-head-left { flex: 1; min-width: 0; }
-  .diva-code-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 3px;
-  }
-  .diva-code {
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-  }
-  .diva-short {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-  .diva-counts {
-    display: flex;
-    gap: 5px;
-    flex-shrink: 0;
-  }
-  .mini-pill {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 8px;
-    border-radius: 999px;
-    background: var(--fill);
-    color: var(--quiet);
-  }
-  .mini-pill.on { background: var(--green-bg); color: var(--green); }
-  .diva-body {
-    display: none;
-    padding: 0 16px 16px;
-  }
-  .diva-item.open .diva-body { display: block; }
-  .diva-q {
-    font-size: 13px;
-    color: var(--quiet);
-    line-height: 1.45;
-    margin: 0 0 12px;
-    background: var(--fill);
-    padding: 10px 12px;
-    border-radius: 12px;
-  }
   .period-block { margin-bottom: 14px; }
   .period-block:last-child { margin-bottom: 0; }
   .period-head {
@@ -1086,25 +1017,6 @@
     </p>
   </section>
 
-  <!-- hidden legacy panel -->
-  <section class="tab-panel" id="tab-diva" style="display:none !important;">
-    <div class="subtab-bar">
-      <button type="button" class="subtab-btn active" data-diva-group="A">부주의 (A1–A9) · <span id="subA">0/9</span></button>
-      <button type="button" class="subtab-btn" data-diva-group="HI">과잉·충동 (H/I1–9) · <span id="subHI">0/9</span></button>
-    </div>
-    <div class="card" style="padding:12px 14px;margin-bottom:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-        <span style="font-size:13px;color:var(--quiet);">예시를 누르면 해당 시기(성인/아동)가 자동 체크되고 가항에 연동됩니다.</span>
-        <button type="button" class="chip small" id="toggleAllDivaBtn">모두 펼치기</button>
-      </div>
-    </div>
-    <div id="divaItemsWrap"></div>
-    <div class="card" style="margin-top:12px;">
-      <h2 class="card-title" style="margin-bottom:8px;">부수적 병력 정보</h2>
-      <p class="card-sub">면담 요약 출력 시 포함됩니다. (0: 도움 안 됨 · 1: 일부 · 2: 확실히 도움)</p>
-      <div id="collateralList"></div>
-    </div>
-  </section>
 
   <!-- TAB 3: OFFICIAL PAPER PREVIEW -->
   <section class="tab-panel" id="tab-preview">
@@ -1181,11 +1093,6 @@ const COLLATERAL_SOURCES = [
   { key: 'school', label: '학교생활기록부' }
 ];
 
-const DIVA_A = [];
-
-const DIVA_HI = [];
-
-const ALL_DIVA = [...DIVA_A, ...DIVA_HI];
 
 const ONSET_GROUPS = [
   {
@@ -1419,13 +1326,8 @@ function formatKaarsResultLine(totalRaw, selectedSubs, subScores) {
 }
 
 function freshState() {
-  const diva = {};
-  ALL_DIVA.forEach(item => {
-    diva[item.code] = { adultOn: false, childOn: false, adultEx: [], childEx: [], adultEtc: '', childEtc: '' };
-  });
   return {
     tab: 'basic',
-    divaGroup: 'A',
     copyMode: 'full',
     diagDate: todayIso(),
     kcd: 'F90*',
@@ -1451,10 +1353,7 @@ function freshState() {
     envLines: ['', '', ''],
     funcYes: true,
     selectedFuncEx: [],
-    funcLines: ['', '', ''],
-    diva,
-    openDiva: { A1: true },
-    allDivaOpen: false
+    funcLines: ['', '', '']
   };
 }
 
@@ -1473,23 +1372,7 @@ function showToast(msg) {
 }
 
 function computeScores() {
-  let adultA = 0, childA = 0, adultHI = 0, childHI = 0;
-  DIVA_A.forEach(i => {
-    if (state.diva[i.code].adultOn) adultA++;
-    if (state.diva[i.code].childOn) childA++;
-  });
-  DIVA_HI.forEach(i => {
-    if (state.diva[i.code].adultOn) adultHI++;
-    if (state.diva[i.code].childOn) childHI++;
-  });
-  const aMeet = adultA >= 5;
-  const hiMeet = adultHI >= 5;
-  let recCode = 'F90*';
-  let recLabel = '미충족 / 직접 선택';
-  if (aMeet && hiMeet) { recCode = 'F90*'; recLabel = '복합형 추천'; }
-  else if (aMeet && !hiMeet) { recCode = 'F90.0'; recLabel = '부주의 우세형 추천'; }
-  else if (!aMeet && hiMeet) { recCode = 'F90.1'; recLabel = '과잉/충동 우세형 추천'; }
-  return { adultA, childA, adultHI, childHI, aMeet, hiMeet, recCode, recLabel };
+  return { adultA: 0, childA: 0, adultHI: 0, childHI: 0, aMeet: false, hiMeet: false, recCode: 'F90*', recLabel: '직접 선택' };
 }
 
 function getScaleSummaryLines() {
@@ -1508,13 +1391,7 @@ function getComorbText() {
 }
 
 function getCheckedChildhoodExamples() {
-  const list = [];
-  ALL_DIVA.forEach(item => {
-    const d = state.diva[item.code];
-    d.childEx.forEach(ex => list.push({ code: item.code, text: ex }));
-    if (d.childEtc.trim()) list.push({ code: item.code, text: d.childEtc.trim() });
-  });
-  return list;
+  return [];
 }
 
 function pushIntoLines(arr, text) {
@@ -1852,6 +1729,7 @@ function renderExcl() {
 }
 
 function renderCollateral() {
+  const wrapCheck = document.getElementById('collateralList'); if (!wrapCheck) return;
   const wrap = document.getElementById('collateralList');
   wrap.innerHTML = COLLATERAL_SOURCES.map(src => {
     const cur = state.collateral[src.key];
@@ -1873,121 +1751,11 @@ function renderCollateral() {
       const k = btn.dataset.key;
       const v = btn.dataset.val === 'null' ? null : Number(btn.dataset.val);
       state.collateral[k] = v;
-      renderCollateral();
-      renderPreview();
+          renderPreview();
     });
   });
 }
 
-function renderDiva() {
-  const items = state.divaGroup === 'A' ? DIVA_A : DIVA_HI;
-  document.querySelectorAll('.subtab-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.divaGroup === state.divaGroup);
-  });
-  const wrap = document.getElementById('divaItemsWrap');
-  wrap.innerHTML = items.map(item => {
-    const d = state.diva[item.code];
-    const isOpen = !!state.openDiva[item.code];
-    return `
-      <article class="diva-item ${isOpen ? 'open' : ''}" data-code="${item.code}">
-        <button type="button" class="diva-head" data-toggle="${item.code}">
-          <div class="diva-head-left">
-            <div class="diva-code-line">
-              <span class="diva-code">${item.code}</span>
-              <span class="diva-short">${escapeHtml(item.short)}</span>
-            </div>
-          </div>
-          <div class="diva-counts">
-            <span class="mini-pill ${d.adultOn ? 'on' : ''}">성인${d.adultEx.length ? ` ${d.adultEx.length}` : ''}</span>
-            <span class="mini-pill ${d.childOn ? 'on' : ''}">아동${d.childEx.length ? ` ${d.childEx.length}` : ''}</span>
-          </div>
-        </button>
-        <div class="diva-body">
-          <p class="diva-q">${escapeHtml(item.q)}</p>
-
-          <div class="period-block">
-            <div class="period-head">
-              <span class="period-title">성인기 (지난 6개월 이상)</span>
-              <div class="seg">
-                <button type="button" class="seg-btn ${d.adultOn ? 'active' : ''}" data-code="${item.code}" data-period="adult" data-val="yes">예</button>
-                <button type="button" class="seg-btn ${!d.adultOn ? 'active' : ''}" data-code="${item.code}" data-period="adult" data-val="no">아니오</button>
-              </div>
-            </div>
-            <div class="chip-wrap">
-              ${item.adult.map(ex => {
-                const on = d.adultEx.includes(ex);
-                return `<button type="button" class="chip small chip-rect ${on ? 'active' : ''}" data-code="${item.code}" data-period="adult" data-ex="${escapeHtml(ex)}">${escapeHtml(ex)}</button>`;
-              }).join('')}
-            </div>
-            <input type="text" data-etc="${item.code}" data-period="adult" placeholder="기타 성인기 예시 직접 입력" value="${escapeHtml(d.adultEtc)}" style="margin-top:8px;font-size:13.5px;">
-          </div>
-
-          <div class="period-block">
-            <div class="period-head">
-              <span class="period-title">아동기 (만 5~11세)</span>
-              <div class="seg">
-                <button type="button" class="seg-btn ${d.childOn ? 'active' : ''}" data-code="${item.code}" data-period="child" data-val="yes">예</button>
-                <button type="button" class="seg-btn ${!d.childOn ? 'active' : ''}" data-code="${item.code}" data-period="child" data-val="no">아니오</button>
-              </div>
-            </div>
-            <div class="chip-wrap">
-              ${item.child.map(ex => {
-                const on = d.childEx.includes(ex);
-                return `<button type="button" class="chip small chip-rect ${on ? 'active' : ''}" data-code="${item.code}" data-period="child" data-ex="${escapeHtml(ex)}">${escapeHtml(ex)}</button>`;
-              }).join('')}
-            </div>
-            <input type="text" data-etc="${item.code}" data-period="child" placeholder="기타 아동기 예시 직접 입력" value="${escapeHtml(d.childEtc)}" style="margin-top:8px;font-size:13.5px;">
-          </div>
-        </div>
-      </article>
-    `;
-  }).join('');
-
-  wrap.querySelectorAll('[data-toggle]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const code = btn.dataset.toggle;
-      state.openDiva[code] = !state.openDiva[code];
-      renderDiva();
-    });
-  });
-  wrap.querySelectorAll('.seg-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const { code, period, val } = btn.dataset;
-      state.diva[code][period + 'On'] = val === 'yes';
-      renderDiva();
-      renderStatus();
-      renderFunc();
-      renderPreview();
-    });
-  });
-  wrap.querySelectorAll('[data-ex]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const { code, period, ex } = btn.dataset;
-      const key = period + 'Ex';
-      const arr = state.diva[code][key];
-      const idx = arr.indexOf(ex);
-      if (idx === -1) {
-        arr.push(ex);
-        state.diva[code][period + 'On'] = true;
-      } else {
-        arr.splice(idx, 1);
-      }
-      renderDiva();
-      renderStatus();
-      renderFunc();
-      renderPreview();
-    });
-  });
-  wrap.querySelectorAll('[data-etc]').forEach(inp => {
-    inp.addEventListener('input', () => {
-      const { etc: code, period } = inp.dataset;
-      state.diva[code][period + 'Etc'] = inp.value;
-      if (inp.value.trim()) state.diva[code][period + 'On'] = true;
-      renderStatus();
-      renderPreview();
-    });
-  });
-}
 
 function renderNumberedInputs(containerId, lines, placeholders, onChange) {
   const wrap = document.getElementById(containerId);
@@ -2189,44 +1957,6 @@ function buildBackText() {
   return out.join('\n');
 }
 
-function buildDivaSummaryText() {
-  const s = computeScores();
-  const lines = [
-    `[면담 요약] 진단일: ${formatKoreanDate(state.diagDate)}`,
-    `- 성인기: 부주의 ${s.adultA}/9, 과잉·충동 ${s.adultHI}/9`,
-    `- 아동기: 부주의 ${s.childA}/9, 과잉·충동 ${s.childHI}/9`,
-    `- 추천/선택 코드: ${state.kcd}`,
-    ''
-  ];
-  const checkedAdult = [];
-  const checkedChild = [];
-  ALL_DIVA.forEach(item => {
-    const d = state.diva[item.code];
-    if (d.adultOn || d.adultEx.length || d.adultEtc.trim()) {
-      const ex = [...d.adultEx, d.adultEtc.trim()].filter(Boolean).join(', ');
-      checkedAdult.push(`- ${item.code} (${item.short})${ex ? `: ${ex}` : ''}`);
-    }
-    if (d.childOn || d.childEx.length || d.childEtc.trim()) {
-      const ex = [...d.childEx, d.childEtc.trim()].filter(Boolean).join(', ');
-      checkedChild.push(`- ${item.code} (${item.short})${ex ? `: ${ex}` : ''}`);
-    }
-  });
-  lines.push('[성인기 증상]');
-  lines.push(checkedAdult.length ? checkedAdult.join('\n') : '- 체크된 항목 없음');
-  lines.push('');
-  lines.push('[아동기 증상]');
-  lines.push(checkedChild.length ? checkedChild.join('\n') : '- 체크된 항목 없음');
-
-  const coll = COLLATERAL_SOURCES
-    .filter(c => state.collateral[c.key] !== null)
-    .map(c => `${c.label}: ${state.collateral[c.key]}점`);
-  if (coll.length) {
-    lines.push('');
-    lines.push('[부수적 병력 정보]');
-    lines.push(`- ${coll.join(' / ')}`);
-  }
-  return lines.join('\n');
-}
 
 function eucKrBytes(str) {
   let bytes = 0;
@@ -2258,7 +1988,6 @@ function buildJx999Text() {
 function getOutputText() {
   if (state.copyMode === 'jx999') return buildJx999Text();
   if (state.copyMode === 'back') return buildBackText();
-  if (state.copyMode === 'diva') return buildDivaSummaryText();
   return buildFullText();
 }
 
@@ -2344,8 +2073,7 @@ function getCopyButtonLabel() {
   const map = {
     full: '소견서 양식 그대로 복사',
     jx999: 'JX999 (700B) 복사',
-    back: '뒷면 (가~마-1) 복사',
-    diva: '요약 복사'
+    back: '뒷면 (가~마-1) 복사'
   };
   return map[state.copyMode] || '복사하기';
 }
@@ -2374,11 +2102,7 @@ function renderPreview() {
   }
 
   const paper = document.getElementById('paperPreview');
-  if (state.copyMode === 'diva') {
-    paper.innerHTML = `<pre style="margin:0;white-space:pre-wrap;font-family:Pretendard,system-ui,sans-serif;font-size:13px;line-height:1.55;">${escapeHtml(buildDivaSummaryText())}</pre>`;
-  } else {
-    paper.innerHTML = buildPaperHtml();
-  }
+  paper.innerHTML = buildPaperHtml();
 
   // Update printable HTML download link
   const printable = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>성인 ADHD 진단 및 약물 사용 소견서</title><style>
@@ -2404,7 +2128,7 @@ function renderPreview() {
   link.download = `성인ADHD소견서_${(state.diagDate || todayIso()).replace(/-/g, '')}.html`;
 }
 
-const TAB_ORDER = ['basic', 'diva', 'preview'];
+const TAB_ORDER = ['basic', 'preview'];
 
 function switchTab(tab) {
   state.tab = tab;
@@ -2474,7 +2198,7 @@ async function copyTextRobust(text, buttonEl, fallbackTa) {
 function openCopySheet(autoSelect) {
   const ta = document.getElementById('copyTextArea');
   ta.value = getOutputText();
-  const titleMap = { jx999: 'JX999 붙여넣기용 텍스트 (700B 기준)', full: '전체 소견서 텍스트', back: '뒷면 (가~마-1) 텍스트', diva: '면담 요약' };
+  const titleMap = { jx999: 'JX999 붙여넣기용 텍스트 (700B 기준)', full: '전체 소견서 텍스트', back: '뒷면 (가~마-1) 텍스트' };
   document.getElementById('copySheetTitle').textContent = titleMap[state.copyMode] || '복사할 텍스트';
   document.getElementById('copyBackdrop').classList.add('show');
   if (autoSelect) {
@@ -2531,19 +2255,6 @@ function bindEvents() {
     showToast('배제질환 모두 아니오로 맞췄어요');
   });
 
-  document.querySelectorAll('.subtab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.divaGroup = btn.dataset.divaGroup;
-      renderDiva();
-    });
-  });
-  document.getElementById('toggleAllDivaBtn').addEventListener('click', () => {
-    state.allDivaOpen = !state.allDivaOpen;
-    const list = state.divaGroup === 'A' ? DIVA_A : DIVA_HI;
-    list.forEach(i => { state.openDiva[i.code] = state.allDivaOpen; });
-    document.getElementById('toggleAllDivaBtn').textContent = state.allDivaOpen ? '모두 접기' : '모두 펼치기';
-    renderDiva();
-  });
 
   // Func segs
   document.querySelectorAll('#onsetSeg .seg-btn').forEach(b => {
@@ -2616,8 +2327,6 @@ function renderAll() {
   renderCodes();
   renderScales();
   renderExcl();
-  renderCollateral();
-  renderDiva();
   renderFunc();
   renderStatus();
   renderPreview();
