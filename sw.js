@@ -1,5 +1,5 @@
 // Minimal network-first Service Worker for PWA installability & offline fallback
-const CACHE_NAME = 'adhd-note-v1';
+const CACHE_NAME = 'adhd-note-v2';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
