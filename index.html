@@ -1,0 +1,2656 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>성인 ADHD 소견서 (베타 웹앱)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --fill-strong: #E5E8EC;
+    --text: #111214;
+    --quiet: #636871;
+    --faint: #9298A1;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #18794E;
+    --green-bg: #E8F5EE;
+    --amber: #A15C07;
+    --amber-bg: #FEF3E2;
+    --red: #C62828;
+    --red-bg: #FDECEA;
+    --blue: #1D4ED8;
+    --blue-bg: #EAF1FF;
+    --line: #E2E5EA;
+    --radius-card: 20px;
+    --radius-ctrl: 12px;
+    --shadow-sheet: 0 12px 36px rgba(0, 0, 0, 0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.08);
+      --fill-strong: rgba(255, 255, 255, 0.14);
+      --text: #F4F5F7;
+      --quiet: #B0B5C0;
+      --faint: #787F8B;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, 0.15);
+      --red: #F87171;
+      --red-bg: rgba(248, 113, 113, 0.15);
+      --blue: #60A5FA;
+      --blue-bg: rgba(96, 165, 250, 0.15);
+      --line: rgba(255, 255, 255, 0.12);
+      --shadow-sheet: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  .app-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .topbar-left { min-width: 0; }
+  .app-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .app-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .icon-btn {
+    appearance: none;
+    border: none;
+    background: var(--card);
+    color: var(--text);
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .icon-btn:active { transform: scale(0.97); }
+  .glyph {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+  }
+
+  /* Live Status Banner */
+  .status-card {
+    background: #14181F url(_platform/backdrops/a2.jpg) center / cover;
+    border-radius: var(--radius-card);
+    padding: 16px 18px;
+    color: #FFFFFF;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .status-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .status-code-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .status-code {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .status-code-sub {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+  }
+  .status-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+  }
+  .status-pill.ok { background: rgba(74, 222, 128, 0.25); color: #DCFCE7; }
+  .status-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .status-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .metric-box {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+  .metric-name {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.74);
+    margin-bottom: 3px;
+  }
+  .metric-val {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .metric-val .unit {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+    margin-left: 2px;
+  }
+
+  /* Privacy note */
+  .privacy-line {
+    font-size: 12px;
+    color: var(--quiet);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px 12px;
+  }
+
+  /* Navigation Tabs */
+  .tab-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    background: var(--card);
+    padding: 5px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  }
+  .tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    min-height: 44px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .tab-btn:active { transform: scale(0.97); }
+  .tab-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Sections / Cards */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 780px) {
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .card-sub {
+    margin: 2px 0 12px;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    flex-shrink: 0;
+  }
+  .badge.green { background: var(--green-bg); color: var(--green); }
+  .badge.amber { background: var(--amber-bg); color: var(--amber); }
+  .badge.red { background: var(--red-bg); color: var(--red); }
+  .badge.blue { background: transparent; color: var(--blue); border: 1px solid var(--line); }
+
+  /* Form controls */
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin: 0 0 6px;
+  }
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  textarea,
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    border: none;
+    outline: none;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    border-radius: var(--radius-ctrl);
+    padding: 12px 13px;
+    min-height: 44px;
+    transition: box-shadow 120ms ease-out;
+  }
+  textarea {
+    min-height: 76px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+  input:focus, textarea:focus, select:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .date-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .date-wrap input[type="date"] {
+    position: relative;
+    padding-right: 48px;
+  }
+  .date-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 50px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .date-icon {
+    position: absolute;
+    right: 11px;
+    width: 30px;
+    height: 30px;
+    color: var(--text);
+    opacity: 0.9;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .field-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 460px) {
+    .field-row-3 { grid-template-columns: 1fr; }
+  }
+  .field-group { margin-bottom: 12px; }
+  .field-group:last-child { margin-bottom: 0; }
+
+  /* Radio / Checkbox Rows */
+  .code-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    min-height: 50px;
+    border-radius: var(--radius-ctrl);
+    background: var(--fill);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .code-row:last-child { margin-bottom: 0; }
+  .code-row:active { transform: scale(0.985); }
+  .code-row.selected {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .check-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: transparent;
+  }
+  .code-row.selected .check-mark {
+    border-color: var(--on-key);
+    background: var(--on-key);
+    color: var(--key);
+  }
+  .code-info { flex: 1; min-width: 0; }
+  .code-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .code-meta { font-size: 12px; opacity: 0.78; margin-top: 2px; }
+  .code-tag {
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Toggle row */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    min-height: 48px;
+    cursor: pointer;
+  }
+  .toggle-label { font-size: 14px; font-weight: 500; line-height: 1.35; }
+  .switch {
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--fill-strong);
+    padding: 3px;
+    flex-shrink: 0;
+    transition: background 140ms ease-out;
+  }
+  .switch::after {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 160ms ease-out;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  }
+  .switch.on { background: var(--key); }
+  .switch.on::after {
+    background: var(--on-key);
+    transform: translateX(20px);
+  }
+
+  /* Segmented Yes/No */
+  .seg {
+    display: inline-flex;
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 38px;
+    min-width: 58px;
+    padding: 0 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .seg-btn:active { transform: scale(0.96); }
+  .seg-btn.active { background: var(--key); color: var(--on-key); }
+  .seg-btn.active.warn { background: var(--red); color: #FFFFFF; }
+
+  .excl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    min-height: 48px;
+  }
+  .excl-name { font-size: 14px; font-weight: 500; }
+
+  /* Chips */
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    min-height: 44px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .chip:active { transform: scale(0.97); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+    font-weight: 600;
+  }
+  .chip.small {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+  .chip-rect {
+    border-radius: 12px;
+  }
+
+  /* Subtabs */
+  .subtab-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .subtab-btn {
+    appearance: none;
+    border: none;
+    background: var(--card);
+    color: var(--quiet);
+    min-height: 46px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .subtab-btn:active { transform: scale(0.98); }
+  .subtab-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* DIVA Accordion Item */
+  .diva-item {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .diva-head {
+    width: 100%;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 14px 16px;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .diva-head:active { opacity: 0.8; }
+  .diva-head-left { flex: 1; min-width: 0; }
+  .diva-code-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .diva-code {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .diva-short {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .diva-counts {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .mini-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+  }
+  .mini-pill.on { background: var(--green-bg); color: var(--green); }
+  .diva-body {
+    display: none;
+    padding: 0 16px 16px;
+  }
+  .diva-item.open .diva-body { display: block; }
+  .diva-q {
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+    margin: 0 0 12px;
+    background: var(--fill);
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+  .period-block { margin-bottom: 14px; }
+  .period-block:last-child { margin-bottom: 0; }
+  .period-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .period-title { font-size: 13.5px; font-weight: 700; }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .btn.danger {
+    background: var(--red-bg);
+    color: var(--red);
+  }
+  .btn-block { width: 100%; }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-row > * { flex: 1; min-width: 140px; }
+
+  /* Numbered line input */
+  .line-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .line-num {
+    width: 22px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .helper-box {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .helper-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Official Paper Preview */
+  .paper {
+    background: #FFFFFF;
+    color: #111111;
+    border-radius: 14px;
+    padding: 22px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .paper-tag { font-weight: 700; font-size: 12px; margin-bottom: 6px; }
+  .paper-title {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 4px 0 10px;
+    letter-spacing: -0.02em;
+  }
+  .paper-side {
+    text-align: right;
+    font-size: 11px;
+    color: #555555;
+    margin-bottom: 6px;
+  }
+  .paper-note {
+    font-size: 11.5px;
+    color: #333333;
+    margin: 6px 0 10px;
+    line-height: 1.45;
+  }
+  .paper table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 10px;
+    font-size: 12px;
+  }
+  .paper th, .paper td {
+    border: 1px solid #333333;
+    padding: 6px 8px;
+    vertical-align: middle;
+  }
+  .paper th {
+    background: #F4F5F7;
+    font-weight: 700;
+    text-align: center;
+  }
+  .paper .sec {
+    margin: 10px 0;
+  }
+  .paper .sec-h {
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .paper .indent {
+    padding-left: 14px;
+    white-space: pre-wrap;
+  }
+  .paper .divider {
+    border-top: 1px dashed #BBBBBB;
+    margin: 18px 0;
+  }
+  .check-sq { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+
+  /* Sticky Bottom Bar */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--card);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    z-index: 30;
+  }
+  .bottom-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Modal Sheet */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.48);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .backdrop.show { display: flex; }
+  @media (min-width: 640px) {
+    .backdrop { align-items: center; }
+  }
+  .sheet {
+    background: var(--card);
+    color: var(--text);
+    width: 100%;
+    max-width: 560px;
+    max-height: 84vh;
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: var(--shadow-sheet);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sheet-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .sheet-textarea {
+    min-height: 280px;
+    max-height: 50vh;
+    font-size: 13px;
+    line-height: 1.5;
+    font-family: Pretendard, system-ui, sans-serif;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    background: #111214;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="app-title">성인 ADHD 소견서 <span style="font-size:11px;font-weight:700;letter-spacing:0.04em;color:#64748b;border:1px solid #cbd5e1;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px;">BETA</span></h1>
+      <p class="app-sub">요양급여 [붙임] 진단 및 약물 사용 소견서</p>
+    </div>
+    <button type="button" class="icon-btn" id="resetBtn" aria-label="새 환자 초기화">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+      새 환자
+    </button>
+  </header>
+
+  <div class="privacy-line">
+    <svg class="glyph" style="width:15px;height:15px;" aria-hidden="true"><use href="#glyph-lock"></use></svg>
+    <span>환자 성명·주민번호 등 개인정보는 입력하거나 저장하지 않습니다. 닫으면 초기화됩니다.</span>
+  </div>
+
+  <nav class="tab-bar" style="grid-template-columns:repeat(2,minmax(0,1fr));" role="tablist" aria-label="화면 전환">
+    <button type="button" class="tab-btn active" data-tab="basic">원터치 작성</button>
+    <button type="button" class="tab-btn" data-tab="preview">공식 서식 보기</button>
+  </nav>
+
+  <!-- TAB 1: ONE-TOUCH SINGLE-SCREEN FORM (EXACT OFFICIAL ORDER) -->
+  <section class="tab-panel active" id="tab-basic">
+    <div class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">구분 · 질병코드 및 진단일</h2>
+        <button type="button" class="chip small" id="applyRecBtn" style="display:none;">추천 적용</button>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="diagDate">1. 성인 ADHD 진단일</label>
+        <div class="date-wrap">
+          <input type="date" id="diagDate">
+          <svg class="date-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5V10H3V7.5Z" fill="currentColor"/>
+            <line x1="8" y1="2.5" x2="8" y2="6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="16" y1="2.5" x2="16" y2="6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <rect x="6.5" y="12.3" width="2.6" height="2.4" rx="0.6" fill="currentColor"/>
+            <rect x="10.7" y="12.3" width="2.6" height="2.4" rx="0.6" fill="currentColor"/>
+            <rect x="14.9" y="12.3" width="2.6" height="2.4" rx="0.6" fill="currentColor"/>
+            <rect x="6.5" y="16.1" width="2.6" height="2.4" rx="0.6" fill="currentColor"/>
+            <rect x="10.7" y="16.1" width="2.6" height="2.4" rx="0.6" fill="currentColor"/>
+            <rect x="14.9" y="16.1" width="2.6" height="2.4" rx="0.6" fill="currentColor" opacity="0.45"/>
+          </svg>
+        </div>
+      </div>
+      <div id="codeList"></div>
+      <div class="toggle-row" id="usedScaleRow" style="margin-top:6px;">
+        <span class="toggle-label">진단시 성인 ADHD 관련 척도를 사용함</span>
+        <span class="switch on" id="usedScaleSwitch" role="switch" aria-checked="true"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">가. 증상이 12세 이전 발병함</h2>
+        <div class="seg" id="onsetSeg">
+          <button type="button" class="seg-btn active" data-val="yes">예</button>
+          <button type="button" class="seg-btn" data-val="no">아니오</button>
+        </div>
+      </div>
+      <p class="card-sub" style="margin:-4px 0 10px;">예(구체적 예를 1개 이상 기술)</p>
+      <div class="helper-box" style="margin-top:0;margin-bottom:12px;">
+        <div class="helper-title">
+          <span>아동기 대표 증상 선택지 (최대 3개)</span>
+          <span class="badge blue" id="onsetCountBadge">0/3</span>
+        </div>
+        <div class="chip-wrap" id="onsetChips"></div>
+      </div>
+      <div id="onsetInputs"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">나. 증상이 2가지 이상의 환경에서 나타남</h2>
+        <div class="seg" id="envSeg">
+          <button type="button" class="seg-btn active" data-val="yes">예</button>
+          <button type="button" class="seg-btn" data-val="no">아니오</button>
+        </div>
+      </div>
+      <p class="card-sub" style="margin:-4px 0 10px;">예(환경 문제를 기술)</p>
+      <div class="helper-box" style="margin-top:0;margin-bottom:12px;">
+        <div class="helper-title">
+          <span>영역·환경별 대표 증상 선택지 (최대 3개)</span>
+          <span class="badge blue" id="envCountBadge">0/3</span>
+        </div>
+        <div class="chip-wrap" id="envPresetChips"></div>
+      </div>
+      <div id="envInputs"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">다. 사회적 상황, 학업, 직업 기능에서 문제 발생</h2>
+        <div class="seg" id="funcSeg">
+          <button type="button" class="seg-btn active" data-val="yes">예</button>
+          <button type="button" class="seg-btn" data-val="no">아니오</button>
+        </div>
+      </div>
+      <p class="card-sub" style="margin:-4px 0 10px;">예(기능 문제를 1개 이상 기술)</p>
+      <div class="helper-box" style="margin-top:0;margin-bottom:12px;">
+        <div class="helper-title">
+          <span>영역별 일상 기능 문제 선택지 (최대 3개)</span>
+          <span class="badge blue" id="funcCountBadge">0/3</span>
+        </div>
+        <div id="funcDomainWrap"></div>
+      </div>
+      <div id="funcInputs"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">라. 성인 ADHD 평가 척도 결과</h2>
+        <span class="badge">클릭 선택 · 1개↑</span>
+      </div>
+      <p class="card-sub">사용한 척도를 눌러 켜고, 아래에서 결과 문구를 클릭하거나 점수를 직접 수정하세요.</p>
+      <div class="chip-wrap" id="scaleToggleChips" style="margin-bottom:12px;"></div>
+      <div id="scaleDetailWrap"></div>
+      <div class="field-group" style="margin-top:10px;">
+        <label class="field-label">기타 척도 / 추가 소견 (직접 입력)</label>
+        <textarea id="otherScale" placeholder="예: 종합주의력검사(CAT) 단순·선택주의력 저하 소견" style="min-height:60px;"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">마. 배제질환</h2>
+        <button type="button" class="chip small" id="allNoExclBtn">모두 아니오</button>
+      </div>
+      <p class="card-sub">배제질환 단독으로 설명되는 증상인 경우 처방 불가합니다. 기본값은 모두 아니오입니다.</p>
+      <div id="exclList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">마-1. 공존 질환 (선택형)</h2>
+        <span class="badge">직접 입력</span>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="comorbCustom">임상적 평가에 따른 공존 질환이 존재 시 기입</label>
+        <input type="text" id="comorbCustom" placeholder="해당 시 직접 입력 (비워 두면 '해당 없음')">
+      </div>
+    </div>
+
+    <div class="card" id="inlineOutputCard" style="padding:16px;">
+      <div class="card-title-row" style="margin-bottom:8px;">
+        <h2 class="card-title">최종 결과 복사</h2>
+        <span class="badge green" id="jxByteBadge">0 / 700 B</span>
+      </div>
+      <div class="chip-wrap" id="copyModeChips" style="margin-bottom:10px;">
+        <button type="button" class="chip small active" data-mode="full">소견서 양식 그대로</button>
+        <button type="button" class="chip small" data-mode="jx999">JX999 (700B)</button>
+        <button type="button" class="chip small" data-mode="back">뒷면만 (가~마-1)</button>
+      </div>
+      <div id="jxMetaBar" style="display:none;margin-bottom:6px;">
+        <span style="font-size:12px;color:var(--quiet);">공식 소견서 서식 유지 · JX999 붙여넣기용 평문 (700B 기준)</span>
+      </div>
+      <div id="directCopyWrap" style="margin-bottom:10px;">
+        <textarea id="directCopyBox" readonly style="min-height:165px;font-size:13.5px;line-height:1.5;background:var(--fill);"></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="openCopySheetBtn">크게 보기</button>
+        <a class="btn" id="downloadHtmlLink" href="#" download="성인ADHD소견서.html">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+          인쇄용 HTML
+        </a>
+      </div>
+    </div>
+    <style>
+      .samsung-cheer {
+        display: inline-block;
+        font-family: 'Black Han Sans', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        font-size: 28px;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        color: #1D4ED8;
+        background: linear-gradient(135deg, #074CA1 0%, #2563EB 55%, #38BDF8 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        transform: skewX(-10deg);
+        filter: drop-shadow(0 2px 6px rgba(37,99,235,0.28));
+      }
+      @media (prefers-color-scheme: dark) {
+        .samsung-cheer {
+          color: #60A5FA;
+          background: linear-gradient(135deg, #38BDF8 0%, #60A5FA 50%, #BFDBFE 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          filter: drop-shadow(0 0 10px rgba(96,165,250,0.45));
+        }
+      }
+    </style>
+    <p style="margin:12px 4px 10px;text-align:center;line-height:1.25;">
+      <span class="samsung-cheer">최강삼성 승리하리라~</span>
+    </p>
+  </section>
+
+  <!-- hidden legacy panel -->
+  <section class="tab-panel" id="tab-diva" style="display:none !important;">
+    <div class="subtab-bar">
+      <button type="button" class="subtab-btn active" data-diva-group="A">부주의 (A1–A9) · <span id="subA">0/9</span></button>
+      <button type="button" class="subtab-btn" data-diva-group="HI">과잉·충동 (H/I1–9) · <span id="subHI">0/9</span></button>
+    </div>
+    <div class="card" style="padding:12px 14px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:13px;color:var(--quiet);">예시를 누르면 해당 시기(성인/아동)가 자동 체크되고 가항에 연동됩니다.</span>
+        <button type="button" class="chip small" id="toggleAllDivaBtn">모두 펼치기</button>
+      </div>
+    </div>
+    <div id="divaItemsWrap"></div>
+    <div class="card" style="margin-top:12px;">
+      <h2 class="card-title" style="margin-bottom:8px;">부수적 병력 정보</h2>
+      <p class="card-sub">면담 요약 출력 시 포함됩니다. (0: 도움 안 됨 · 1: 일부 · 2: 확실히 도움)</p>
+      <div id="collateralList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: OFFICIAL PAPER PREVIEW -->
+  <section class="tab-panel" id="tab-preview">
+    <div class="paper" id="paperPreview"></div>
+  </section>
+
+  <footer style="margin:20px 0 8px;padding:14px 16px;border-top:1px solid var(--line, #e2e8f0);font-size:11.5px;line-height:1.55;color:var(--quiet, #64748b);">
+    <div style="font-weight:600;color:var(--ink-soft, #475569);margin-bottom:4px;">참고 출처 및 안내 (베타 버전)</div>
+    <div>· 소견서 서식: [붙임] 성인 ADHD 진단 및 약물 사용 소견서(의사용)</div>
+    <div>· K-AARS 기준 참고: Kang et al. (2015) 개발 연구 · Hong et al. (2019, JKACAP) 재타당화 절단점</div>
+    <div style="margin-top:5px;">본 웹앱은 진료 작성 보조용 베타 버전입니다. 입력한 내용은 브라우저 메모리에만 머무르며 저장·전송되지 않습니다. 최종 소견서 기재 내용의 검토 및 책임은 작성 의사에게 있습니다.</div>
+  </footer>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <button type="button" class="btn" id="prevStepBtn" style="flex:0 0 auto;min-width:96px;">공식 서식</button>
+    <button type="button" class="btn primary" id="nextStepBtn" style="flex:1;">소견서 양식 그대로 복사</button>
+  </div>
+</div>
+
+<!-- Copy Sheet Modal -->
+<div class="backdrop" id="copyBackdrop" role="dialog" aria-modal="true" aria-labelledby="copySheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 class="sheet-title" id="copySheetTitle">복사할 텍스트</h3>
+      <button type="button" class="icon-btn" id="closeCopyBtn" aria-label="닫기" style="background:var(--fill);">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <p style="margin:0;font-size:12.5px;color:var(--quiet);">자동 복사가 막힌 기기에서는 아래 칸을 길게 눌러 전체 선택 후 복사하세요.</p>
+    <textarea class="sheet-textarea" id="copyTextArea" readonly></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="selectAllBtn">한 번에 복사하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Confirm Modal -->
+<div class="backdrop" id="resetBackdrop" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="sheet" style="max-width:400px;">
+    <h3 class="sheet-title" id="resetTitle">새 환자로 초기화할까요?</h3>
+    <p style="margin:0;font-size:14px;color:var(--quiet);line-height:1.5;">현재 입력한 체크, 척도 점수, 소견서 문구가 모두 지워집니다.</p>
+    <div class="btn-row">
+      <button type="button" class="btn" id="cancelResetBtn">취소</button>
+      <button type="button" class="btn danger" id="confirmResetBtn">초기화</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KCD_CODES = [
+  { id: 'F90*', num: '1.', name: '운동과다성장애(주의력결핍과잉행동장애(ADHD))', sub: '복합형 또는 대표코드' },
+  { id: 'F90.0', num: '1-1.', name: '활동성 및 주의력 장애(부주의 우세형)', sub: '성인 부주의 ≥5, 과잉·충동 <5' },
+  { id: 'F90.1', num: '1-2.', name: '(과잉행동/충동성 우세형)', sub: '성인 과잉·충동 ≥5, 부주의 <5' },
+  { id: 'F90.8', num: '2.', name: '기타 운동과다성장애(ADHD)', sub: '달리 명시된 ADHD' },
+  { id: 'F90.9', num: '3.', name: '운동과다성장애, 특정 불능(ADHD)', sub: '명시되지 않는 ADHD' }
+];
+
+const EXCL_ITEMS = [
+  '조현병 및 기타 정신병',
+  '기분장애',
+  '불안장애',
+  '해리성장애',
+  '인격장애',
+  '물질중독/금단'
+];
+
+const COLLATERAL_SOURCES = [
+  { key: 'parent', label: '부모 / 형제 / 자매 등' },
+  { key: 'spouse', label: '배우자 / 가까운 지인 등' },
+  { key: 'school', label: '학교생활기록부' }
+];
+
+const DIVA_A = [];
+
+const DIVA_HI = [];
+
+const ALL_DIVA = [...DIVA_A, ...DIVA_HI];
+
+const ONSET_GROUPS = [
+  {
+    group: '아동기 부주의 증상',
+    items: [
+      '학교과제·시험에서 문제를 잘 읽지 않아 부주의한 실수를 함',
+      '시험지 뒷면을 풀지 않거나 답을 검토하지 않음',
+      '학업·놀이 중 지속 집중이 어렵고 쉽게 산만해짐',
+      '부모님·선생님이 말씀하실 때 멍하거나 듣지 않는 듯 보임',
+      '눈을 마주치거나 목소리를 높여야 경청하고 질문을 반복해야 함',
+      '지시를 따르기 어렵고 숙제를 끝내지 못하거나 제출 누락함',
+      '방·책상이 지저분하고 과제·물건 정리 및 시간관리가 어려움',
+      '집중이 많이 필요한 숙제·독서를 회피하거나 미룸',
+      '학용품·책·옷·숙제물 등 필요한 물건을 자주 잃어버림',
+      '교실에서 창밖을 보거나 소리·주변 자극에 쉽게 산만해짐',
+      '학교 준비물·약속·심부름을 자주 잊어 상기시켜 줘야 했음'
+    ]
+  },
+  {
+    group: '아동기 과잉행동·충동성 증상',
+    items: [
+      '손발을 가만두지 못하고 의자에 차분히 앉아 있기 어려움',
+      '수업·식사 중 자주 자리를 이탈해 지적을 받음',
+      '부적절한 장소에서 뛰어다니거나 가구에 올라감',
+      '놀이나 수업 중 큰 소리로 말하고 차분히 보기 어려움',
+      '모터가 달린 것처럼 학교·집에서 쉴 새 없이 활동함',
+      '지나치게 말을 많이 해 선생님·생활기록부 지적을 받음',
+      '질문이 끝나기 전에 끼어들거나 생각 없이 먼저 대답함',
+      '놀이·교실에서 차례를 기다리기 어렵고 인내심이 부족함',
+      '타인의 게임·대화를 방해하거나 허락 없이 물건을 사용함'
+    ]
+  }
+];
+const ONSET_PRESETS = ONSET_GROUPS.flatMap(g => g.items);
+
+const ENV_GROUPS = [
+  {
+    group: '직업 / 교육',
+    items: [
+      '작업·서류 작성 시 세부 사항을 놓쳐 부주의한 실수가 반복됨 (직업/교육)',
+      '회의·강의 중 집중이 쉽게 흐트러지고 지시·설명을 끝까지 듣기 어려움 (직업/교육)',
+      '업무·과제 시작을 미루고 시간 배분·마감 관리가 어려움 (직업/교육)',
+      '장시간 착석을 힘들어하거나 머릿속이 바빠 안절부절못함 (직업/교육)'
+    ]
+  },
+  {
+    group: '대인관계 및/혹은 가정생활',
+    items: [
+      '열쇠·지갑·휴대폰 등 일상 물건을 자주 잃어버리고 찾느라 헤맴 (대인관계 및/혹은 가정생활)',
+      '청구서·약속·할 일 등 가정 내 일상 기억해야 할 일을 자주 잊음 (대인관계 및/혹은 가정생활)',
+      '가족·배우자와 대화 중 딴생각을 하거나 말이 끝나기 전에 끼어듦 (대인관계 및/혹은 가정생활)'
+    ]
+  },
+  {
+    group: '사회적 교류',
+    items: [
+      '모임·대화 중 주의를 유지하지 못해 대화 흐름을 자주 놓침 (사회적 교류)',
+      '질문이 끝나기 전에 답하거나 순서를 기다리지 못하고 끼어듦 (사회적 교류)',
+      '약속 시각을 자주 잊거나 지각하는 일이 반복됨 (사회적 교류)'
+    ]
+  },
+  {
+    group: '여가 / 취미',
+    items: [
+      '조용히 쉬거나 앉아 있어야 할 때도 계속 몸을 움직이거나 딴짓을 찾음 (여가/취미)',
+      '외출·취미 활동 시 준비물을 빠뜨리거나 일정을 즉흥적으로 바꿈 (여가/취미)'
+    ]
+  },
+  {
+    group: '자신감 / 자아상',
+    items: [
+      '해야 할 일의 우선순위를 못 정해 압도되거나 쉽게 산만해짐 (자신감/자아상)',
+      '실수·깜빡함이 반복될 때 스스로 주의가 안 잡히는 것을 자주 자책함 (자신감/자아상)'
+    ]
+  }
+];
+const ENV_LIST = ENV_GROUPS.flatMap(g => g.items.map(p => ({ id: g.group, preset: p })));
+
+const FUNC_DOMAINS = [
+  {
+    domain: '직업 / 학업',
+    items: [
+      '증상으로 인해 학업·자격 과정을 계획대로 마치기 어려움',
+      '증상으로 인해 역량 대비 업무 성과가 저하됨',
+      '증상으로 인해 서류 작성·일정 관리·마감 준수가 반복적으로 어려움',
+      '증상으로 인해 한 직장에 오래 머물기 어렵고 이직이 잦음',
+      '증상으로 인해 직장 내 갈등이나 잦은 실수로 징계·권고사직 위험이 있음',
+      '증상으로 인해 업무 지속이 어려워 휴직·경제적 불이익을 겪음'
+    ]
+  },
+  {
+    domain: '대인관계 / 가정생활',
+    items: [
+      '증상으로 인해 가족·배우자와의 갈등 및 의사소통 마찰이 반복됨',
+      '증상으로 인해 가사·육아·생활 행정 업무 유지가 어려움',
+      '증상으로 인해 지출·재정 관리 실패나 충동적 소비가 반복됨',
+      '증상으로 인해 관계를 꾸준히 유지하기 어렵고 충동적으로 갈등이 커짐',
+      '증상으로 인해 가까운 사람과의 약속을 놓쳐 신뢰가 저하됨'
+    ]
+  },
+  {
+    domain: '사회적 교류',
+    items: [
+      '증상으로 인해 모임·대인 약속 관리가 어렵고 지각·불참이 반복됨',
+      '증상으로 인해 대화 중 말 끊기·주의 이탈로 사회적 마찰이 생김',
+      '증상으로 인해 연락 누락이나 배려 부족으로 오해를 자주 받음',
+      '증상으로 인해 새로운 사회적 관계 형성을 부담스러워하거나 회피함'
+    ]
+  },
+  {
+    domain: '여가 / 취미',
+    items: [
+      '증상으로 인해 여가 시간에도 충분히 쉬지 못하고 안절부절못함',
+      '증상으로 인해 독서·영화 감상 등 차분한 활동을 끝까지 유지하기 어려움',
+      '증상으로 인해 취미를 꾸준히 이어가지 못하고 중도 포기함',
+      '증상으로 인해 부주의한 운전·교통법규 위반·충동적 위험 행동이 나타남',
+      '증상으로 인해 수면·식습관 등 일상 리듬 조절이 어려움'
+    ]
+  },
+  {
+    domain: '자신감 / 자아상',
+    items: [
+      '증상으로 인해 반복된 실수·좌절로 자존감이 저하됨',
+      '증상으로 인해 새로운 일을 시작할 때 실패에 대한 불안과 회피가 커짐',
+      '증상으로 인해 타인의 피드백이나 비판에 과도하게 위축되거나 민감하게 반응함',
+      '증상으로 인해 만성적인 스트레스와 정서적 소진감을 호소함'
+    ]
+  }
+];
+
+function todayIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatKoreanDate(iso) {
+  if (!iso) return '    년   월   일';
+  const parts = iso.split('-');
+  if (parts.length !== 3) return iso;
+  return `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일`;
+}
+
+const SCALE_DEFS = [
+  {
+    key: 'ASRS',
+    label: 'ASRS',
+    full: 'ASRS (WHO 성인 ADHD 자가보고척도)',
+    presets: [
+      '양성 (Part A 6/6)',
+      '양성 (Part A 5/6)',
+      '양성 (Part A 4/6)',
+      '음성 (Part A 3/6)',
+      '음성 (Part A 2/6)',
+      '음성 (Part A 1/6)',
+      '임상적 유의 수준'
+    ],
+    warnPresets: [
+      '음성 (Part A 3/6)',
+      '음성 (Part A 2/6)',
+      '음성 (Part A 1/6)'
+    ],
+    placeholder: '직접 점수·소견 입력 (예: Part A 5/6, 총점 48점)'
+  },
+  {
+    key: 'K-AARS',
+    label: 'K-AARS',
+    full: 'K-AARS (한국형 성인 ADHD 평가척도 · 73문항)',
+    presets: [
+      '임상 6영역 총점 ≥132점 (양성)'
+    ],
+    placeholder: '직접 결과 입력 (총점·유의미 하부척도 선택 시 자동 반영)',
+    refHtml: `
+      <details style="margin-top:8px;font-size:12px;color:var(--quiet);">
+        <summary style="cursor:pointer;font-weight:700;color:var(--text);padding:4px 0;">K-AARS 평가·절단점 기준 보기 (Hong et al., 2019)</summary>
+        <div style="margin-top:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;line-height:1.55;">
+          <div style="margin-bottom:4px;">최근 6개월 · 5점 척도(1 전혀 아니다 ~ 5 항상 그렇다) · 총 73문항</div>
+          <div><b>임상 6영역 총점(55문항): ≥132점</b> (절단점 131.5 · 민감도 80.0% / 특이도 79.9%)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:4px;">
+            <span>• 부주의(16문항): <b>≥43</b> (42.5)</span>
+            <span>• 과활동(5문항): <b>≥11</b> (10.5)</span>
+            <span>• 충동성(8문항): <b>≥19</b> (18.5)</span>
+            <span>• 반사회/반항(7문항): <b>≥11</b> (10.5)</span>
+            <span>• 정서조절(13문항): <b>≥36</b> (35.5)</span>
+            <span>• 비조직화(6문항): <b>≥14</b> (13.5)</span>
+            <span>• 기능장애(6문항): <b>≥10</b> (9.5)</span>
+            <span>• 운전(12문항): <b>≤46</b> (46.5 · 역채점)</span>
+          </div>
+          <div style="margin-top:4px;font-size:11px;color:var(--quiet);">문항 구성: Kang et al.(2015, JKACAP) · 절단점: Hong et al.(2019, JKACAP)</div>
+        </div>
+      </details>
+    `
+  },
+  {
+    key: 'DIVA-5',
+    label: 'DIVA-5',
+    full: 'DIVA-5 (성인 ADHD 진단 면담)',
+    presets: [],
+    placeholder: ''
+  }
+];
+
+const KAARS_TOTAL_CUTOFF = 132;
+const KAARS_SUBSCALES = [
+  { id: '부주의', label: '부주의', cutoffText: '≥43점' },
+  { id: '과활동', label: '과활동', cutoffText: '≥11점' },
+  { id: '충동성', label: '충동성', cutoffText: '≥19점' },
+  { id: '반사회/반항', label: '반사회/반항', cutoffText: '≥11점' },
+  { id: '정서조절', label: '정서조절', cutoffText: '≥36점' },
+  { id: '비조직화', label: '비조직화', cutoffText: '≥14점' },
+  { id: '기능장애', label: '기능장애', cutoffText: '≥10점' },
+  { id: '운전', label: '운전', cutoffText: '≤46점·역채점' }
+];
+
+function getKaarsTotalStatus(rawVal) {
+  const sv = (rawVal != null ? String(rawVal) : '').trim();
+  if (sv === '') return null;
+  const n = Number(sv);
+  if (Number.isNaN(n)) return null;
+  return { raw: sv, num: n, isPositive: n >= KAARS_TOTAL_CUTOFF };
+}
+
+function formatKaarsResultLine(totalRaw, selectedSubs, subScores) {
+  const st = getKaarsTotalStatus(totalRaw);
+  const subs = Array.isArray(selectedSubs) ? selectedSubs : [];
+  const scores = subScores && typeof subScores === 'object' ? subScores : {};
+  const subLabels = subs.map(id => {
+    const f = KAARS_SUBSCALES.find(x => x.id === id);
+    const sc = (scores[id] != null ? String(scores[id]) : '').trim();
+    if (!f) return sc ? `${id} ${sc}점` : id;
+    return sc ? `${f.label} ${sc}점(${f.cutoffText})` : `${f.label}(${f.cutoffText})`;
+  });
+  if (st) {
+    if (st.isPositive) {
+      return `임상 6영역 총점 ${st.raw}점(컷오프 ≥132 · 양성)`;
+    }
+    if (subLabels.length) {
+      return `임상 6영역 총점 ${st.raw}점(컷오프 미만) / 유의미 하부척도: ${subLabels.join(', ')}`;
+    }
+    return `임상 6영역 총점 ${st.raw}점(컷오프 미만)`;
+  }
+  if (subLabels.length) {
+    return `유의미 하부척도: ${subLabels.join(', ')}`;
+  }
+  return '';
+}
+
+function freshState() {
+  const diva = {};
+  ALL_DIVA.forEach(item => {
+    diva[item.code] = { adultOn: false, childOn: false, adultEx: [], childEx: [], adultEtc: '', childEtc: '' };
+  });
+  return {
+    tab: 'basic',
+    divaGroup: 'A',
+    copyMode: 'full',
+    diagDate: todayIso(),
+    kcd: 'F90*',
+    kcdManual: false,
+    usedScale: true,
+    selectedScales: ['ASRS'],
+    scaleResults: {
+      ASRS: '양성 (Part A 4/6)',
+      'K-AARS': ''
+    },
+    kaarsTotal: '',
+    kaarsSubscales: [],
+    kaarsSubScores: {},
+    otherScale: '',
+    excl: [false, false, false, false, false, false],
+    comorbCustom: '',
+    collateral: { parent: null, spouse: null, school: null },
+    onsetYes: true,
+    selectedOnsetEx: [],
+    onsetLines: ['', '', ''],
+    envYes: true,
+    selectedEnvEx: [],
+    envLines: ['', '', ''],
+    funcYes: true,
+    selectedFuncEx: [],
+    funcLines: ['', '', ''],
+    diva,
+    openDiva: { A1: true },
+    allDivaOpen: false
+  };
+}
+
+let state = freshState();
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function computeScores() {
+  let adultA = 0, childA = 0, adultHI = 0, childHI = 0;
+  DIVA_A.forEach(i => {
+    if (state.diva[i.code].adultOn) adultA++;
+    if (state.diva[i.code].childOn) childA++;
+  });
+  DIVA_HI.forEach(i => {
+    if (state.diva[i.code].adultOn) adultHI++;
+    if (state.diva[i.code].childOn) childHI++;
+  });
+  const aMeet = adultA >= 5;
+  const hiMeet = adultHI >= 5;
+  let recCode = 'F90*';
+  let recLabel = '미충족 / 직접 선택';
+  if (aMeet && hiMeet) { recCode = 'F90*'; recLabel = '복합형 추천'; }
+  else if (aMeet && !hiMeet) { recCode = 'F90.0'; recLabel = '부주의 우세형 추천'; }
+  else if (!aMeet && hiMeet) { recCode = 'F90.1'; recLabel = '과잉/충동 우세형 추천'; }
+  return { adultA, childA, adultHI, childHI, aMeet, hiMeet, recCode, recLabel };
+}
+
+function getDivaScaleLine() {
+  const s = computeScores();
+  return `DIVA-5(성인기 부주의 ${s.adultA}/9, 과잉·충동 ${s.adultHI}/9 / 아동기 부주의 ${s.childA}/9, 과잉·충동 ${s.childHI}/9)`;
+}
+
+function getScaleSummaryLines() {
+  const lines = [];
+  SCALE_DEFS.forEach(def => {
+    if (!state.selectedScales.includes(def.key)) return;
+    if (def.key === 'DIVA-5') {
+      lines.push(getDivaScaleLine());
+    } else {
+      const val = (state.scaleResults[def.key] || '').trim();
+      lines.push(val ? `${def.label}: ${val}` : `${def.label}: 시행 완료`);
+    }
+  });
+  if (state.otherScale.trim()) lines.push(state.otherScale.trim());
+  return lines;
+}
+
+function getComorbText() {
+  return state.comorbCustom.trim();
+}
+
+function getCheckedChildhoodExamples() {
+  const list = [];
+  ALL_DIVA.forEach(item => {
+    const d = state.diva[item.code];
+    d.childEx.forEach(ex => list.push({ code: item.code, text: ex }));
+    if (d.childEtc.trim()) list.push({ code: item.code, text: d.childEtc.trim() });
+  });
+  return list;
+}
+
+function pushIntoLines(arr, text) {
+  const idx = arr.findIndex(v => !v.trim());
+  if (idx !== -1) { arr[idx] = text; return true; }
+  // Append to last if all 3 filled
+  if (!arr[2].includes(text)) {
+    arr[2] = arr[2].trim() ? `${arr[2].trim()} / ${text}` : text;
+    return true;
+  }
+  return false;
+}
+
+function renderStatus() {
+  const s = computeScores();
+  const subA = document.getElementById('subA');
+  const subHI = document.getElementById('subHI');
+  if (subA) subA.textContent = `${s.adultA}/9`;
+  if (subHI) subHI.textContent = `${s.adultHI}/9`;
+
+  const metAdult = s.aMeet || s.hiMeet;
+  const recBtn = document.getElementById('applyRecBtn');
+  if (recBtn) {
+    if (metAdult && s.recCode !== state.kcd) {
+      recBtn.style.display = 'inline-flex';
+      recBtn.textContent = `${s.recCode} 추천 적용`;
+      recBtn.dataset.rec = s.recCode;
+    } else {
+      recBtn.style.display = 'none';
+    }
+  }
+
+  const divaLineEl = document.getElementById('divaPreviewLine');
+  if (divaLineEl) divaLineEl.value = getDivaScaleLine();
+}
+
+function renderCodes() {
+  const wrap = document.getElementById('codeList');
+  wrap.innerHTML = KCD_CODES.map(c => {
+    const sel = state.kcd === c.id;
+    return `
+      <div class="code-row ${sel ? 'selected' : ''}" data-kcd="${escapeHtml(c.id)}" role="radio" aria-checked="${sel}">
+        <span class="check-mark">${sel ? '✓' : ''}</span>
+        <div class="code-info">
+          <div class="code-name">${escapeHtml(c.num)} ${escapeHtml(c.name)}</div>
+          <div class="code-meta">${escapeHtml(c.sub)}</div>
+        </div>
+        <span class="code-tag">${escapeHtml(c.id)}</span>
+      </div>
+    `;
+  }).join('');
+  wrap.querySelectorAll('.code-row').forEach(el => {
+    el.addEventListener('click', () => {
+      state.kcd = el.dataset.kcd;
+      state.kcdManual = true;
+      renderCodes();
+      renderStatus();
+      renderPreview();
+    });
+  });
+
+  const sw = document.getElementById('usedScaleSwitch');
+  sw.classList.toggle('on', state.usedScale);
+  sw.setAttribute('aria-checked', String(state.usedScale));
+}
+
+function renderScales() {
+  const toggleWrap = document.getElementById('scaleToggleChips');
+  toggleWrap.innerHTML = SCALE_DEFS.map(def => {
+    const active = state.selectedScales.includes(def.key);
+    return `<button type="button" class="chip small ${active ? 'active' : ''}" data-scale-toggle="${def.key}">${escapeHtml(def.label)}</button>`;
+  }).join('');
+  toggleWrap.querySelectorAll('[data-scale-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.scaleToggle;
+      const idx = state.selectedScales.indexOf(k);
+      if (idx === -1) {
+        state.selectedScales.push(k);
+        state.usedScale = true;
+      } else {
+        state.selectedScales.splice(idx, 1);
+      }
+      renderCodes();
+      renderScales();
+      renderPreview();
+    });
+  });
+
+  const detailWrap = document.getElementById('scaleDetailWrap');
+  const activeDefs = SCALE_DEFS.filter(d => state.selectedScales.includes(d.key));
+  if (!activeDefs.length) {
+    detailWrap.innerHTML = '<div style="font-size:13px;color:var(--quiet);padding:8px 2px;">위 척도 버튼을 눌러 하나 이상 선택해 주세요.</div>';
+    return;
+  }
+  detailWrap.innerHTML = activeDefs.map(def => {
+    if (def.key === 'DIVA-5') {
+      return `
+        <div class="helper-box" style="margin-top:8px;">
+          <div class="helper-title" style="margin-bottom:6px;">
+            <span>${escapeHtml(def.full)}</span>
+            <span class="badge blue">자동 연동</span>
+          </div>
+          <input type="text" id="divaPreviewLine" readonly value="${escapeHtml(getDivaScaleLine())}" style="font-size:13px;background:var(--card);color:var(--quiet);">
+        </div>
+      `;
+    }
+    if (def.key === 'K-AARS') {
+      const totalRaw = state.kaarsTotal != null ? String(state.kaarsTotal) : '';
+      const totalSt = getKaarsTotalStatus(totalRaw);
+      const isBelowCutoff = Boolean(totalSt && !totalSt.isPositive);
+      const selSubs = Array.isArray(state.kaarsSubscales) ? state.kaarsSubscales : [];
+      const curKaarsVal = state.scaleResults['K-AARS'] || '';
+      const boxStyle = isBelowCutoff
+        ? 'margin-top:8px;background:var(--red-bg);border:1px solid var(--red);'
+        : 'margin-top:8px;';
+      const badgeHtml = totalSt
+        ? (totalSt.isPositive
+            ? '<span id="kaarsTotalBadge" class="badge blue" style="border-color:var(--blue);font-weight:700;">컷오프 이상 (양성)</span>'
+            : '<span id="kaarsTotalBadge" class="badge red">컷오프 미만</span>')
+        : '<span id="kaarsTotalBadge" style="display:none;"></span>';
+      return `
+        <div id="kaarsBox" class="helper-box" style="${boxStyle}">
+          <div class="helper-title" style="margin-bottom:8px;${isBelowCutoff ? 'color:var(--red);' : ''}">
+            <span>${escapeHtml(def.full)}</span>
+            ${badgeHtml}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <label for="kaarsTotalInput" style="font-size:13px;font-weight:700;white-space:nowrap;color:var(--text);">임상 6영역 총점</label>
+            <input type="number" id="kaarsTotalInput" inputmode="numeric" value="${escapeHtml(totalRaw)}" placeholder="총점 입력 (컷오프 ≥132)" style="flex:1;padding:8px 11px;font-size:14.5px;min-height:40px;border-radius:9px;background:var(--card);${totalSt ? (totalSt.isPositive ? 'border-color:var(--blue);color:var(--blue);font-weight:700;' : 'border-color:var(--red);color:var(--red);font-weight:700;') : ''}">
+          </div>
+          <div id="kaarsStatusText" style="font-size:12px;margin-bottom:8px;font-weight:600;color:${totalSt ? (totalSt.isPositive ? 'var(--blue)' : 'var(--red)') : 'var(--quiet)'};">
+            ${totalSt
+              ? (totalSt.isPositive
+                  ? `컷오프(≥132) 이상 — 양성입니다.`
+                  : `컷오프(≥132) 미만입니다. 유의미한 하부척도로 진단 가능한 경우 아래에서 선택해 주세요.`)
+              : `총점을 입력하면 컷오프(≥132) 이상 여부를 바로 표시합니다.`}
+          </div>
+          <div id="kaarsSubWrap" style="display:${isBelowCutoff ? 'block' : 'none'};margin-bottom:8px;padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--border);">
+            <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:7px;">유의미한 하부척도 선택 (복수 선택 · 점수 입력 가능)</div>
+            <div class="chip-wrap">
+              ${KAARS_SUBSCALES.map(sub => {
+                const on = selSubs.includes(sub.id);
+                return `<button type="button" class="chip small chip-rect ${on ? 'active' : ''}" data-kaars-sub="${escapeHtml(sub.id)}" style="background:${on ? 'var(--blue)' : 'var(--fill)'};color:${on ? '#FFFFFF' : 'var(--text)'};border-color:${on ? 'var(--blue)' : 'var(--border)'};">${escapeHtml(sub.label)} (${escapeHtml(sub.cutoffText)})</button>`;
+              }).join('')}
+            </div>
+            ${selSubs.length ? `
+              <div style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--border);display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">
+                ${selSubs.map(id => {
+                  const sub = KAARS_SUBSCALES.find(x => x.id === id);
+                  const lbl = sub ? `${sub.label} (${sub.cutoffText})` : id;
+                  const sv = (state.kaarsSubScores && state.kaarsSubScores[id] != null) ? String(state.kaarsSubScores[id]) : '';
+                  return `
+                    <label style="display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--blue);font-weight:700;">
+                      <span>${escapeHtml(lbl)}</span>
+                      <input type="number" inputmode="numeric" data-kaars-sub-score="${escapeHtml(id)}" value="${escapeHtml(sv)}" placeholder="점수 입력" style="padding:7px 9px;font-size:13.5px;min-height:36px;border-radius:8px;background:var(--fill);border-color:var(--blue);color:var(--text);">
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+          <input type="text" data-scale-input="K-AARS" value="${escapeHtml(curKaarsVal)}" placeholder="${escapeHtml(def.placeholder)}" style="font-size:13.5px;background:var(--card);">
+          ${def.refHtml || ''}
+        </div>
+      `;
+    }
+    const curVal = state.scaleResults[def.key] || '';
+    const isWarnSelected = Boolean(def.warnPresets && def.warnPresets.includes(curVal));
+    const boxStyle = isWarnSelected
+      ? 'margin-top:8px;background:var(--red-bg);border:1px solid var(--red);'
+      : 'margin-top:8px;';
+    const titleStyle = isWarnSelected
+      ? 'margin-bottom:6px;color:var(--red);'
+      : 'margin-bottom:6px;';
+    return `
+      <div class="helper-box" style="${boxStyle}">
+        <div class="helper-title" style="${titleStyle}">
+          <span>${escapeHtml(def.full)}</span>
+          ${isWarnSelected ? '<span class="badge red">기준 미만</span>' : ''}
+        </div>
+        <div class="chip-wrap" style="margin-bottom:8px;">
+          ${def.presets.map(p => {
+            const on = curVal === p;
+            const isWarnPreset = Boolean(def.warnPresets && def.warnPresets.includes(p));
+            const btnStyle = on
+              ? (isWarnPreset
+                  ? 'background:var(--red);color:#FFFFFF;border-color:var(--red);'
+                  : 'background:var(--key);')
+              : 'background:var(--card);';
+            return `<button type="button" class="chip small chip-rect ${on ? 'active' : ''}" data-scale-key="${def.key}" data-scale-preset="${escapeHtml(p)}" style="${btnStyle}">${escapeHtml(p)}</button>`;
+          }).join('')}
+        </div>
+        <input type="text" data-scale-input="${def.key}" value="${escapeHtml(curVal)}" placeholder="${escapeHtml(def.placeholder)}" style="font-size:13.5px;background:var(--card);">
+        ${isWarnSelected ? '<div style="margin-top:6px;font-size:12px;color:var(--red);font-weight:600;">Part A 4/6 미만(음성)입니다. K-AARS 등 다른 척도를 함께 기재해 주세요.</div>' : ''}
+        ${def.refHtml || ''}
+      </div>
+    `;
+  }).join('');
+
+  detailWrap.querySelectorAll('[data-scale-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.scaleKey;
+      const p = btn.dataset.scalePreset;
+      state.scaleResults[k] = state.scaleResults[k] === p ? '' : p;
+      renderScales();
+      renderPreview();
+    });
+  });
+  detailWrap.querySelectorAll('[data-scale-input]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      state.scaleResults[inp.dataset.scaleInput] = inp.value;
+      renderPreview();
+    });
+  });
+  const kaarsInp = detailWrap.querySelector('#kaarsTotalInput');
+  if (kaarsInp) {
+    kaarsInp.addEventListener('input', () => {
+      state.kaarsTotal = kaarsInp.value;
+      const st = getKaarsTotalStatus(state.kaarsTotal);
+      const isBelow = Boolean(st && !st.isPositive);
+      if (st && st.isPositive) {
+        state.kaarsSubscales = [];
+        state.kaarsSubScores = {};
+      }
+      const line = formatKaarsResultLine(state.kaarsTotal, state.kaarsSubscales, state.kaarsSubScores);
+      state.scaleResults['K-AARS'] = line;
+      const mainInp = detailWrap.querySelector('[data-scale-input="K-AARS"]');
+      if (mainInp) mainInp.value = line;
+      const box = detailWrap.querySelector('#kaarsBox');
+      if (box) {
+        box.style.background = isBelow ? 'var(--red-bg)' : '';
+        box.style.border = isBelow ? '1px solid var(--red)' : '';
+        const t = box.querySelector('.helper-title');
+        if (t) t.style.color = isBelow ? 'var(--red)' : '';
+      }
+      const bdg = detailWrap.querySelector('#kaarsTotalBadge');
+      if (bdg) {
+        if (st) {
+          bdg.style.display = '';
+          if (st.isPositive) {
+            bdg.className = 'badge blue';
+            bdg.style.borderColor = 'var(--blue)';
+            bdg.style.fontWeight = '700';
+            bdg.textContent = '컷오프 이상 (양성)';
+          } else {
+            bdg.className = 'badge red';
+            bdg.style.borderColor = '';
+            bdg.style.fontWeight = '';
+            bdg.textContent = '컷오프 미만';
+          }
+        } else {
+          bdg.style.display = 'none';
+          bdg.textContent = '';
+        }
+      }
+      kaarsInp.style.borderColor = st ? (st.isPositive ? 'var(--blue)' : 'var(--red)') : '';
+      kaarsInp.style.color = st ? (st.isPositive ? 'var(--blue)' : 'var(--red)') : '';
+      kaarsInp.style.fontWeight = st ? '700' : '';
+      const statusEl = detailWrap.querySelector('#kaarsStatusText');
+      if (statusEl) {
+        if (st) {
+          statusEl.style.color = st.isPositive ? 'var(--blue)' : 'var(--red)';
+          statusEl.textContent = st.isPositive
+            ? '컷오프(≥132) 이상 — 양성입니다.'
+            : '컷오프(≥132) 미만입니다. 유의미한 하부척도로 진단 가능한 경우 아래에서 선택해 주세요.';
+        } else {
+          statusEl.style.color = 'var(--quiet)';
+          statusEl.textContent = '총점을 입력하면 컷오프(≥132) 이상 여부를 바로 표시합니다.';
+        }
+      }
+      const subWrap = detailWrap.querySelector('#kaarsSubWrap');
+      if (subWrap) {
+        subWrap.style.display = isBelow ? 'block' : 'none';
+        if (!isBelow) {
+          subWrap.querySelectorAll('[data-kaars-sub]').forEach(b => {
+            b.classList.remove('active');
+            b.style.background = 'var(--fill)';
+            b.style.color = 'var(--text)';
+            b.style.borderColor = 'var(--border)';
+          });
+        }
+      }
+      renderPreview();
+    });
+  }
+  detailWrap.querySelectorAll('[data-kaars-sub]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!Array.isArray(state.kaarsSubscales)) state.kaarsSubscales = [];
+      if (!state.kaarsSubScores) state.kaarsSubScores = {};
+      const id = btn.dataset.kaarsSub;
+      const idx = state.kaarsSubscales.indexOf(id);
+      if (idx === -1) {
+        state.kaarsSubscales.push(id);
+      } else {
+        state.kaarsSubscales.splice(idx, 1);
+        delete state.kaarsSubScores[id];
+      }
+      state.scaleResults['K-AARS'] = formatKaarsResultLine(state.kaarsTotal, state.kaarsSubscales, state.kaarsSubScores);
+      renderScales();
+      renderPreview();
+    });
+  });
+  detailWrap.querySelectorAll('[data-kaars-sub-score]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      if (!state.kaarsSubScores) state.kaarsSubScores = {};
+      state.kaarsSubScores[inp.dataset.kaarsSubScore] = inp.value;
+      const line = formatKaarsResultLine(state.kaarsTotal, state.kaarsSubscales, state.kaarsSubScores);
+      state.scaleResults['K-AARS'] = line;
+      const mainInp = detailWrap.querySelector('[data-scale-input="K-AARS"]');
+      if (mainInp) mainInp.value = line;
+      renderPreview();
+    });
+  });
+}
+
+function renderExcl() {
+  const wrap = document.getElementById('exclList');
+  wrap.innerHTML = EXCL_ITEMS.map((name, idx) => {
+    const val = state.excl[idx];
+    return `
+      <div class="code-row ${val ? 'selected' : ''}" data-excl-row="${idx}" style="min-height:46px;padding:8px 12px;margin-bottom:7px;background:${val ? 'var(--red-bg)' : 'var(--fill)'};color:${val ? 'var(--red)' : 'var(--text)'};">
+        <span class="excl-name" style="flex:1;font-weight:${val ? '700' : '500'};">${idx + 1}) ${escapeHtml(name)}</span>
+        <div class="seg" style="background:var(--card);">
+          <button type="button" class="seg-btn ${val ? 'active warn' : ''}" data-idx="${idx}" data-val="yes">예</button>
+          <button type="button" class="seg-btn ${!val ? 'active' : ''}" data-idx="${idx}" data-val="no">아니오</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  wrap.querySelectorAll('[data-excl-row]').forEach(row => {
+    row.addEventListener('click', e => {
+      if (e.target.closest('.seg-btn')) return;
+      const idx = Number(row.dataset.exclRow);
+      state.excl[idx] = !state.excl[idx];
+      renderExcl();
+      renderPreview();
+    });
+  });
+  wrap.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = Number(btn.dataset.idx);
+      state.excl[idx] = btn.dataset.val === 'yes';
+      renderExcl();
+      renderPreview();
+    });
+  });
+}
+
+function renderCollateral() {
+  const wrap = document.getElementById('collateralList');
+  wrap.innerHTML = COLLATERAL_SOURCES.map(src => {
+    const cur = state.collateral[src.key];
+    return `
+      <div class="excl-row" style="flex-wrap:wrap;">
+        <span class="excl-name">${escapeHtml(src.label)}</span>
+        <div class="seg">
+          ${[null, 0, 1, 2].map(v => {
+            const label = v === null ? '미확인' : String(v);
+            const active = cur === v;
+            return `<button type="button" class="seg-btn ${active ? 'active' : ''}" style="min-width:44px;padding:0 9px;" data-key="${src.key}" data-val="${v === null ? 'null' : v}">${label}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+  wrap.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.key;
+      const v = btn.dataset.val === 'null' ? null : Number(btn.dataset.val);
+      state.collateral[k] = v;
+      renderCollateral();
+      renderPreview();
+    });
+  });
+}
+
+function renderDiva() {
+  const items = state.divaGroup === 'A' ? DIVA_A : DIVA_HI;
+  document.querySelectorAll('.subtab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.divaGroup === state.divaGroup);
+  });
+  const wrap = document.getElementById('divaItemsWrap');
+  wrap.innerHTML = items.map(item => {
+    const d = state.diva[item.code];
+    const isOpen = !!state.openDiva[item.code];
+    return `
+      <article class="diva-item ${isOpen ? 'open' : ''}" data-code="${item.code}">
+        <button type="button" class="diva-head" data-toggle="${item.code}">
+          <div class="diva-head-left">
+            <div class="diva-code-line">
+              <span class="diva-code">${item.code}</span>
+              <span class="diva-short">${escapeHtml(item.short)}</span>
+            </div>
+          </div>
+          <div class="diva-counts">
+            <span class="mini-pill ${d.adultOn ? 'on' : ''}">성인${d.adultEx.length ? ` ${d.adultEx.length}` : ''}</span>
+            <span class="mini-pill ${d.childOn ? 'on' : ''}">아동${d.childEx.length ? ` ${d.childEx.length}` : ''}</span>
+          </div>
+        </button>
+        <div class="diva-body">
+          <p class="diva-q">${escapeHtml(item.q)}</p>
+
+          <div class="period-block">
+            <div class="period-head">
+              <span class="period-title">성인기 (지난 6개월 이상)</span>
+              <div class="seg">
+                <button type="button" class="seg-btn ${d.adultOn ? 'active' : ''}" data-code="${item.code}" data-period="adult" data-val="yes">예</button>
+                <button type="button" class="seg-btn ${!d.adultOn ? 'active' : ''}" data-code="${item.code}" data-period="adult" data-val="no">아니오</button>
+              </div>
+            </div>
+            <div class="chip-wrap">
+              ${item.adult.map(ex => {
+                const on = d.adultEx.includes(ex);
+                return `<button type="button" class="chip small chip-rect ${on ? 'active' : ''}" data-code="${item.code}" data-period="adult" data-ex="${escapeHtml(ex)}">${escapeHtml(ex)}</button>`;
+              }).join('')}
+            </div>
+            <input type="text" data-etc="${item.code}" data-period="adult" placeholder="기타 성인기 예시 직접 입력" value="${escapeHtml(d.adultEtc)}" style="margin-top:8px;font-size:13.5px;">
+          </div>
+
+          <div class="period-block">
+            <div class="period-head">
+              <span class="period-title">아동기 (만 5~11세)</span>
+              <div class="seg">
+                <button type="button" class="seg-btn ${d.childOn ? 'active' : ''}" data-code="${item.code}" data-period="child" data-val="yes">예</button>
+                <button type="button" class="seg-btn ${!d.childOn ? 'active' : ''}" data-code="${item.code}" data-period="child" data-val="no">아니오</button>
+              </div>
+            </div>
+            <div class="chip-wrap">
+              ${item.child.map(ex => {
+                const on = d.childEx.includes(ex);
+                return `<button type="button" class="chip small chip-rect ${on ? 'active' : ''}" data-code="${item.code}" data-period="child" data-ex="${escapeHtml(ex)}">${escapeHtml(ex)}</button>`;
+              }).join('')}
+            </div>
+            <input type="text" data-etc="${item.code}" data-period="child" placeholder="기타 아동기 예시 직접 입력" value="${escapeHtml(d.childEtc)}" style="margin-top:8px;font-size:13.5px;">
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  wrap.querySelectorAll('[data-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const code = btn.dataset.toggle;
+      state.openDiva[code] = !state.openDiva[code];
+      renderDiva();
+    });
+  });
+  wrap.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const { code, period, val } = btn.dataset;
+      state.diva[code][period + 'On'] = val === 'yes';
+      renderDiva();
+      renderStatus();
+      renderFunc();
+      renderPreview();
+    });
+  });
+  wrap.querySelectorAll('[data-ex]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const { code, period, ex } = btn.dataset;
+      const key = period + 'Ex';
+      const arr = state.diva[code][key];
+      const idx = arr.indexOf(ex);
+      if (idx === -1) {
+        arr.push(ex);
+        state.diva[code][period + 'On'] = true;
+      } else {
+        arr.splice(idx, 1);
+      }
+      renderDiva();
+      renderStatus();
+      renderFunc();
+      renderPreview();
+    });
+  });
+  wrap.querySelectorAll('[data-etc]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const { etc: code, period } = inp.dataset;
+      state.diva[code][period + 'Etc'] = inp.value;
+      if (inp.value.trim()) state.diva[code][period + 'On'] = true;
+      renderStatus();
+      renderPreview();
+    });
+  });
+}
+
+function renderNumberedInputs(containerId, lines, placeholders, onChange) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = [0, 1, 2].map(i => `
+    <div class="line-input-row">
+      <span class="line-num">${i + 1})</span>
+      <input type="text" data-line-idx="${i}" value="${escapeHtml(lines[i])}" placeholder="${escapeHtml(placeholders[i])}">
+    </div>
+  `).join('');
+  wrap.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const idx = Number(inp.dataset.lineIdx);
+      lines[idx] = inp.value;
+      onChange();
+    });
+  });
+}
+
+function syncSelectionToLines(selected, lines) {
+  for (let i = 0; i < 3; i++) {
+    lines[i] = selected[i] || '';
+  }
+}
+
+function toggleUpTo3(selected, lines, value, label) {
+  const idx = selected.indexOf(value);
+  if (idx !== -1) {
+    selected.splice(idx, 1);
+    syncSelectionToLines(selected, lines);
+    return true;
+  }
+  if (selected.length >= 3) {
+    showToast(`${label} 항목은 최대 3개까지 선택할 수 있어요`);
+    return false;
+  }
+  selected.push(value);
+  syncSelectionToLines(selected, lines);
+  return true;
+}
+
+function renderFunc() {
+  // 가. 12세 이전 발병 (최대 3개 객관식)
+  document.querySelectorAll('#onsetSeg .seg-btn').forEach(b => {
+    b.classList.toggle('active', (b.dataset.val === 'yes') === state.onsetYes);
+  });
+  document.getElementById('onsetCountBadge').textContent = `${state.selectedOnsetEx.length}/3`;
+
+  const childChecked = getCheckedChildhoodExamples().map(x => x.text);
+  const onsetChips = document.getElementById('onsetChips');
+  const checkedBlock = childChecked.length
+    ? `<div style="width:100%;margin-bottom:8px;">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:6px;">체크한 아동기 예시</div>
+        <div class="chip-wrap">${childChecked.map(txt => {
+          const on = state.selectedOnsetEx.includes(txt);
+          return `<button type="button" class="chip small chip-rect ${on ? 'active' : ''}" data-onset-opt="${escapeHtml(txt)}" style="background:${on ? 'var(--key)' : 'var(--card)'};">${escapeHtml(txt)}</button>`;
+        }).join('')}</div>
+      </div>`
+    : '';
+  onsetChips.innerHTML = checkedBlock + ONSET_GROUPS.map(g => `
+    <div style="width:100%;margin-bottom:8px;">
+      <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;">${escapeHtml(g.group)}</div>
+      <div class="chip-wrap">
+        ${g.items.map(txt => {
+          const on = state.selectedOnsetEx.includes(txt);
+          return `<button type="button" class="chip small chip-rect ${on ? 'active' : ''}" data-onset-opt="${escapeHtml(txt)}" style="background:${on ? 'var(--key)' : 'var(--card)'};">${escapeHtml(txt)}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+  onsetChips.querySelectorAll('[data-onset-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (toggleUpTo3(state.selectedOnsetEx, state.onsetLines, btn.dataset.onsetOpt, '가')) {
+        state.onsetYes = true;
+        renderFunc();
+        renderPreview();
+      }
+    });
+  });
+  renderNumberedInputs(
+    'onsetInputs', state.onsetLines,
+    ['직접 수정 가능 (위에서 선택 시 자동 채워짐)', '2번 항목', '3번 항목'],
+    () => renderPreview()
+  );
+
+  // 나. 2가지 이상 환경 (최대 3개 객관식 · 환경별 그룹)
+  document.querySelectorAll('#envSeg .seg-btn').forEach(b => {
+    b.classList.toggle('active', (b.dataset.val === 'yes') === state.envYes);
+  });
+  document.getElementById('envCountBadge').textContent = `${state.selectedEnvEx.length}/3`;
+
+  const envPresetWrap = document.getElementById('envPresetChips');
+  envPresetWrap.innerHTML = ENV_GROUPS.map(g => `
+    <div style="width:100%;margin-bottom:8px;">
+      <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;">${escapeHtml(g.group)}</div>
+      <div class="chip-wrap">
+        ${g.items.map(p => {
+          const on = state.selectedEnvEx.includes(p);
+          return `<button type="button" class="chip small chip-rect ${on ? 'active' : ''}" data-env-opt="${escapeHtml(p)}" style="background:${on ? 'var(--key)' : 'var(--card)'};">${escapeHtml(p.replace(/^[^:]+:\s*/, ''))}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+  envPresetWrap.querySelectorAll('[data-env-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (toggleUpTo3(state.selectedEnvEx, state.envLines, btn.dataset.envOpt, '나')) {
+        state.envYes = true;
+        renderFunc();
+        renderPreview();
+      }
+    });
+  });
+  renderNumberedInputs(
+    'envInputs', state.envLines,
+    ['직접 수정 가능 (위에서 선택 시 자동 채워짐)', '2번 항목', '3번 항목'],
+    () => renderPreview()
+  );
+
+  // 다. 기능 손상 (최대 3개 객관식)
+  document.querySelectorAll('#funcSeg .seg-btn').forEach(b => {
+    b.classList.toggle('active', (b.dataset.val === 'yes') === state.funcYes);
+  });
+  document.getElementById('funcCountBadge').textContent = `${state.selectedFuncEx.length}/3`;
+
+  const funcWrap = document.getElementById('funcDomainWrap');
+  funcWrap.innerHTML = FUNC_DOMAINS.map(g => `
+    <div style="margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;">${escapeHtml(g.domain)}</div>
+      <div class="chip-wrap">
+        ${g.items.map(it => {
+          const full = `${g.domain}: ${it}`;
+          const active = state.selectedFuncEx.includes(full);
+          return `<button type="button" class="chip small chip-rect ${active ? 'active' : ''}" data-func-ex="${escapeHtml(full)}" style="background:${active ? 'var(--key)' : 'var(--card)'};">${escapeHtml(it)}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+  funcWrap.querySelectorAll('[data-func-ex]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (toggleUpTo3(state.selectedFuncEx, state.funcLines, btn.dataset.funcEx, '다')) {
+        state.funcYes = true;
+        renderFunc();
+        renderPreview();
+      }
+    });
+  });
+  renderNumberedInputs(
+    'funcInputs', state.funcLines,
+    ['직접 수정 가능 (위에서 선택 시 자동 채워짐)', '2번 항목', '3번 항목'],
+    () => renderPreview()
+  );
+}
+
+function buildFullText() {
+  const mk = (cond) => cond ? '[√]' : '[ ]';
+  const lines = [
+    '[붙임] 성인 ADHD 진단 및 약물 사용 소견서(의사용)',
+    '(제1쪽 앞면)',
+    '',
+    ...KCD_CODES.map(c => `${c.num} ${c.name} ${mk(state.kcd === c.id)} ${c.id}`),
+    `진단시 성인 ADHD 관련 척도를 사용함 ${mk(state.usedScale)}`,
+    '',
+    '(제1쪽 뒷면)',
+    buildBackText()
+  ];
+  return lines.join('\n');
+}
+
+function buildBackText() {
+  const mk = (cond) => cond ? '[√]' : '[ ]';
+  const scaleLines = getScaleSummaryLines();
+  const comorb = getComorbText();
+  const out = [
+    `1. 성인 ADHD 진단일 : ${formatKoreanDate(state.diagDate)}`,
+    `가. 증상이 12세 이전 발병함 : ${mk(state.onsetYes)} 예(구체적 예를 1개 이상 기술)   ${mk(!state.onsetYes)} 아니오`,
+    `구체적 예 : 1) ${state.onsetLines[0] || ''}`,
+    `            2) ${state.onsetLines[1] || ''}`,
+    `            3) ${state.onsetLines[2] || ''}`,
+    '',
+    `나. 증상이 2가지 이상의 환경에서 나타남 : ${mk(state.envYes)} 예(환경 문제를 기술)   ${mk(!state.envYes)} 아니오`,
+    `구체적 환경에서의 문제 : 1) ${state.envLines[0] || ''}`,
+    `                        2) ${state.envLines[1] || ''}`,
+    `                        3) ${state.envLines[2] || ''}`,
+    '',
+    `다. 사회적 상황, 학업, 직업 기능에서 문제 발생 : ${mk(state.funcYes)} 예(기능 문제를 1개 이상 기술)   ${mk(!state.funcYes)} 아니오`,
+    `구체적 기능 문제 : 1) ${state.funcLines[0] || ''}`,
+    `                  2) ${state.funcLines[1] || ''}`,
+    `                  3) ${state.funcLines[2] || ''}`,
+    '',
+    `라. 성인 ADHD 평가 척도 결과(예: ASRS, K-AARS 등*) 1개 이상 기재(척도명과 평가결과 기입)`,
+    scaleLines.length ? scaleLines.map(l => `- ${l}`).join('\n') : '- (미기재)',
+    '',
+    `마. 증상이 아래 배제질환에 의한 증상으로 설명가능한 경우 처방할 수 없음`,
+    ...EXCL_ITEMS.map((name, i) => `${i + 1}) ${name} : ${mk(state.excl[i])} 예   ${mk(!state.excl[i])} 아니오`),
+    '',
+    `마-1. (선택형) 임상적 평가에 따른 공존 질환이 존재 시 기입`,
+    `( ${comorb || '해당 없음'} )`,
+    `※ 상기 마.항 단독으로 설명되지 않는 ADHD진단에 해당되는 경우, 약제 처방할 수 있음.`
+  ];
+  return out.join('\n');
+}
+
+function buildDivaSummaryText() {
+  const s = computeScores();
+  const lines = [
+    `[면담 요약] 진단일: ${formatKoreanDate(state.diagDate)}`,
+    `- 성인기: 부주의 ${s.adultA}/9, 과잉·충동 ${s.adultHI}/9`,
+    `- 아동기: 부주의 ${s.childA}/9, 과잉·충동 ${s.childHI}/9`,
+    `- 추천/선택 코드: ${state.kcd}`,
+    ''
+  ];
+  const checkedAdult = [];
+  const checkedChild = [];
+  ALL_DIVA.forEach(item => {
+    const d = state.diva[item.code];
+    if (d.adultOn || d.adultEx.length || d.adultEtc.trim()) {
+      const ex = [...d.adultEx, d.adultEtc.trim()].filter(Boolean).join(', ');
+      checkedAdult.push(`- ${item.code} (${item.short})${ex ? `: ${ex}` : ''}`);
+    }
+    if (d.childOn || d.childEx.length || d.childEtc.trim()) {
+      const ex = [...d.childEx, d.childEtc.trim()].filter(Boolean).join(', ');
+      checkedChild.push(`- ${item.code} (${item.short})${ex ? `: ${ex}` : ''}`);
+    }
+  });
+  lines.push('[성인기 증상]');
+  lines.push(checkedAdult.length ? checkedAdult.join('\n') : '- 체크된 항목 없음');
+  lines.push('');
+  lines.push('[아동기 증상]');
+  lines.push(checkedChild.length ? checkedChild.join('\n') : '- 체크된 항목 없음');
+
+  const coll = COLLATERAL_SOURCES
+    .filter(c => state.collateral[c.key] !== null)
+    .map(c => `${c.label}: ${state.collateral[c.key]}점`);
+  if (coll.length) {
+    lines.push('');
+    lines.push('[부수적 병력 정보]');
+    lines.push(`- ${coll.join(' / ')}`);
+  }
+  return lines.join('\n');
+}
+
+function eucKrBytes(str) {
+  let bytes = 0;
+  for (let i = 0; i < str.length; i++) {
+    bytes += str.charCodeAt(i) > 0x7f ? 2 : 1;
+  }
+  return bytes;
+}
+
+function buildJx999Text() {
+  const codeObj = KCD_CODES.find(c => c.id === state.kcd);
+  const scaleLines = getScaleSummaryLines();
+  const comorb = getComorbText();
+  const fmtLines = (arr) => arr.map((v, i) => `${i + 1}) ${v.trim()}`).filter((_, i) => arr[i].trim()).join(' ');
+  const out = [
+    `[성인 ADHD 진단 및 약물 사용 소견서]`,
+    `질병코드 : ${state.kcd}${codeObj ? ` (${codeObj.name})` : ''}${state.usedScale ? ' / 진단시 성인 ADHD 관련 척도를 사용함' : ''}`,
+    `1. 성인 ADHD 진단일 : ${formatKoreanDate(state.diagDate)}`,
+    `가. 증상이 12세 이전 발병함 : ${state.onsetYes ? '예(구체적 예를 1개 이상 기술)' : '아니오'}${fmtLines(state.onsetLines) ? ` / ${fmtLines(state.onsetLines)}` : ''}`,
+    `나. 증상이 2가지 이상의 환경에서 나타남 : ${state.envYes ? '예(환경 문제를 기술)' : '아니오'}${fmtLines(state.envLines) ? ` / ${fmtLines(state.envLines)}` : ''}`,
+    `다. 사회적 상황, 학업, 직업 기능에서 문제 발생 : ${state.funcYes ? '예(기능 문제를 1개 이상 기술)' : '아니오'}${fmtLines(state.funcLines) ? ` / ${fmtLines(state.funcLines)}` : ''}`,
+    `라. 성인 ADHD 평가 척도 결과 : ${scaleLines.length ? scaleLines.join(', ') : '(미기재)'}`,
+    `마. 배제질환 : ${EXCL_ITEMS.map((name, i) => `${i + 1})${name} ${state.excl[i] ? '예' : '아니오'}`).join(', ')}`,
+    `마-1. 공존 질환 : ${comorb || '해당 없음'}`
+  ];
+  return out.join('\n');
+}
+
+function getOutputText() {
+  if (state.copyMode === 'jx999') return buildJx999Text();
+  if (state.copyMode === 'back') return buildBackText();
+  if (state.copyMode === 'diva') return buildDivaSummaryText();
+  return buildFullText();
+}
+
+function buildPaperHtml() {
+  const mk = (cond) => cond ? '[√]' : '[&nbsp;&nbsp;]';
+  const scaleLines = getScaleSummaryLines();
+  const comorb = getComorbText();
+  return `
+    <div class="paper-tag">[붙임]</div>
+    <div class="paper-title">성인 ADHD 진단 및 약물 사용 소견서(의사용)</div>
+    <div class="paper-side">(제1쪽 앞면)</div>
+    <div class="paper-note">※ 약물처방 의사는 다음사항을 빠짐없이 작성하여 주시기 바라며, 해당하는 질병코드 [ ]에 √표시하여 주시기 바랍니다.</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">구분</th>
+          <th style="width:52%;">질병명</th>
+          <th style="width:24%;">질병코드</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${KCD_CODES.map((c, idx) => `
+          <tr>
+            ${idx === 0 ? `<td rowspan="6" style="text-align:center;font-size:11px;">한국표준질병ㆍ사인<br>분류<br>(질병코드의 *아래는<br>하위분류표기임)</td>` : ''}
+            <td>${escapeHtml(c.num)} ${escapeHtml(c.name)}</td>
+            <td style="text-align:center;"><span class="check-sq">${mk(state.kcd === c.id)}</span> ${escapeHtml(c.id)}</td>
+          </tr>
+        `).join('')}
+        <tr>
+          <td>진단시 성인 ADHD 관련 척도를 사용함</td>
+          <td style="text-align:center;"><span class="check-sq">${mk(state.usedScale)}</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="paper-note">※ ADHD 환자 중 위에 해당하는 경우에는 진단 및 치료에 중요한 자료가 되므로 뒷면의 구체적 진단 항목, 성인 ADHD 평가척도에 대한 사항을 반드시 빠짐없이 기입하여 주시기 바랍니다.</div>
+
+    <div class="divider"></div>
+
+    <div class="paper-side">(제1쪽 뒷면)</div>
+    <div class="sec"><span class="sec-h">1. 성인 ADHD 진단일 :</span> ${escapeHtml(formatKoreanDate(state.diagDate))}</div>
+
+    <div class="sec">
+      <div class="sec-h">가. 증상이 12세 이전 발병함 : <span class="check-sq">${mk(state.onsetYes)}</span> 예(구체적 예를 1개 이상 기술) &nbsp; <span class="check-sq">${mk(!state.onsetYes)}</span> 아니오</div>
+      <div class="indent">구체적 예 : 1) ${escapeHtml(state.onsetLines[0])}
+            2) ${escapeHtml(state.onsetLines[1])}
+            3) ${escapeHtml(state.onsetLines[2])}</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">나. 증상이 2가지 이상의 환경에서 나타남 : <span class="check-sq">${mk(state.envYes)}</span> 예(환경 문제를 기술) &nbsp; <span class="check-sq">${mk(!state.envYes)}</span> 아니오</div>
+      <div class="indent">구체적 환경에서의 문제 : 1) ${escapeHtml(state.envLines[0])}
+                        2) ${escapeHtml(state.envLines[1])}
+                        3) ${escapeHtml(state.envLines[2])}</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">다. 사회적 상황, 학업, 직업 기능에서 문제 발생 : <span class="check-sq">${mk(state.funcYes)}</span> 예(기능 문제를 1개 이상 기술) &nbsp; <span class="check-sq">${mk(!state.funcYes)}</span> 아니오</div>
+      <div class="indent">구체적 기능 문제 : 1) ${escapeHtml(state.funcLines[0])}
+                  2) ${escapeHtml(state.funcLines[1])}
+                  3) ${escapeHtml(state.funcLines[2])}</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">라. 성인 ADHD 평가 척도 결과(예: ASRS, K-AARS 등*) 1개 이상 기재(척도명과 평가결과 기입)</div>
+      <div class="indent">${scaleLines.length ? scaleLines.map(l => `• ${escapeHtml(l)}`).join('\n') : '(미기재)'}</div>
+      <div class="paper-note" style="margin-top:4px;">* ASRS(WHO Adult ADHD Self-Report Scale) / K-AARS(한국형 성인 ADHD 평가척도)</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">마. 증상이 아래 배제질환에 의한 증상으로 설명가능한 경우 처방할 수 없음</div>
+      <div class="indent">${EXCL_ITEMS.map((name, i) => `${i + 1}) ${escapeHtml(name)} : <span class="check-sq">${mk(state.excl[i])}</span> 예 &nbsp; <span class="check-sq">${mk(!state.excl[i])}</span> 아니오`).join('\n')}</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">마-1. (선택형) 임상적 평가에 따른 공존 질환이 존재 시 기입</div>
+      <div class="indent">( ${escapeHtml(comorb || '해당 없음')} )</div>
+      <div class="paper-note">※ 상기 마.항 단독으로 설명되지 않는 ADHD진단에 해당되는 경우, 약제 처방할 수 있음.</div>
+    </div>
+  `;
+}
+
+function getCopyButtonLabel() {
+  const map = {
+    full: '소견서 양식 그대로 복사',
+    jx999: 'JX999 (700B) 복사',
+    back: '뒷면 (가~마-1) 복사',
+    diva: '요약 복사'
+  };
+  return map[state.copyMode] || '복사하기';
+}
+
+let lastBlobUrl = null;
+function renderPreview() {
+  const outText = getOutputText();
+  const directBox = document.getElementById('directCopyBox');
+  if (directBox) directBox.value = outText;
+  const nextBtn = document.getElementById('nextStepBtn');
+  if (nextBtn && nextBtn.textContent !== '✓ 복사 완료!') {
+    nextBtn.textContent = getCopyButtonLabel();
+  }
+
+  const jxBar = document.getElementById('jxMetaBar');
+  const jxBadge = document.getElementById('jxByteBadge');
+  if (state.copyMode === 'jx999') {
+    const b = eucKrBytes(outText);
+    jxBar.style.display = 'block';
+    jxBadge.style.display = 'inline-flex';
+    jxBadge.textContent = `${b} / 700 B`;
+    jxBadge.className = b <= 700 ? 'badge green' : 'badge red';
+  } else {
+    jxBar.style.display = 'none';
+    jxBadge.style.display = 'none';
+  }
+
+  const paper = document.getElementById('paperPreview');
+  if (state.copyMode === 'diva') {
+    paper.innerHTML = `<pre style="margin:0;white-space:pre-wrap;font-family:Pretendard,system-ui,sans-serif;font-size:13px;line-height:1.55;">${escapeHtml(buildDivaSummaryText())}</pre>`;
+  } else {
+    paper.innerHTML = buildPaperHtml();
+  }
+
+  // Update printable HTML download link
+  const printable = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>성인 ADHD 진단 및 약물 사용 소견서</title><style>
+    @page { size: A4; margin: 16mm; }
+    body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #111; line-height: 1.6; font-size: 13px; margin: 0; }
+    .paper-tag { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+    .paper-title { text-align: center; font-size: 20px; font-weight: 800; margin: 6px 0 12px; }
+    .paper-side { text-align: right; font-size: 12px; color: #444; margin-bottom: 6px; }
+    .paper-note { font-size: 11.5px; color: #222; margin: 8px 0 12px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 12.5px; }
+    th, td { border: 1px solid #222; padding: 8px 10px; vertical-align: middle; }
+    th { background: #F4F5F7; }
+    .sec { margin: 12px 0; }
+    .sec-h { font-weight: 700; margin-bottom: 4px; }
+    .indent { padding-left: 16px; white-space: pre-wrap; }
+    .divider { page-break-before: always; border: none; margin: 0; padding-top: 4px; }
+    .check-sq { font-family: monospace; font-weight: 700; }
+  </style></head><body>${buildPaperHtml()}</body></html>`;
+  if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+  lastBlobUrl = URL.createObjectURL(new Blob([printable], { type: 'text/html;charset=utf-8' }));
+  const link = document.getElementById('downloadHtmlLink');
+  link.href = lastBlobUrl;
+  link.download = `성인ADHD소견서_${(state.diagDate || todayIso()).replace(/-/g, '')}.html`;
+}
+
+const TAB_ORDER = ['basic', 'diva', 'preview'];
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+  document.getElementById('prevStepBtn').textContent = tab === 'preview' ? '작성 화면' : '공식 서식';
+  document.getElementById('nextStepBtn').textContent = getCopyButtonLabel();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'preview') renderPreview();
+}
+
+function syncExecCopy(text) {
+  let ok = false;
+  let ta = null;
+  try {
+    ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('inputmode', 'none');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;box-shadow:none;background:transparent;font-size:16px;opacity:0.01;z-index:-1;';
+    document.body.appendChild(ta);
+    ta.focus({ preventScroll: true });
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  } finally {
+    if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+  }
+  return ok;
+}
+
+async function copyTextRobust(text, buttonEl, fallbackTa) {
+  let ok = syncExecCopy(text);
+  if (!ok && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch (e) {
+      ok = false;
+    }
+  }
+  if (ok) {
+    if (buttonEl) {
+      const orig = buttonEl.dataset.origLabel || buttonEl.textContent.trim();
+      buttonEl.dataset.origLabel = orig;
+      buttonEl.textContent = '✓ 복사 완료!';
+      clearTimeout(buttonEl._copyTimer);
+      buttonEl._copyTimer = setTimeout(() => { buttonEl.textContent = orig; }, 1800);
+    }
+    showToast('✓ 복사했어요! 전자차트에 붙여넣기(Ctrl+V) 하세요');
+    return true;
+  }
+  if (fallbackTa) {
+    try {
+      fallbackTa.focus({ preventScroll: true });
+      fallbackTa.select();
+      fallbackTa.setSelectionRange(0, fallbackTa.value.length);
+    } catch (e) {}
+  } else {
+    openCopySheet(true);
+  }
+  showToast('자동 복사가 막힌 화면이에요 · 선택된 글을 길게 눌러 복사(또는 Ctrl+C)하세요');
+  return false;
+}
+
+function openCopySheet(autoSelect) {
+  const ta = document.getElementById('copyTextArea');
+  ta.value = getOutputText();
+  const titleMap = { jx999: 'JX999 붙여넣기용 텍스트 (700B 기준)', full: '전체 소견서 텍스트', back: '뒷면 (가~마-1) 텍스트', diva: '면담 요약' };
+  document.getElementById('copySheetTitle').textContent = titleMap[state.copyMode] || '복사할 텍스트';
+  document.getElementById('copyBackdrop').classList.add('show');
+  if (autoSelect) {
+    setTimeout(() => {
+      try {
+        ta.focus({ preventScroll: true });
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+      } catch (e) {}
+    }, 60);
+  }
+}
+
+function bindEvents() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById('prevStepBtn').addEventListener('click', () => {
+    switchTab(state.tab === 'preview' ? 'basic' : 'preview');
+  });
+  document.getElementById('nextStepBtn').addEventListener('click', () => {
+    copyTextRobust(getOutputText(), document.getElementById('nextStepBtn'), null);
+  });
+
+  document.getElementById('diagDate').addEventListener('input', e => {
+    state.diagDate = e.target.value;
+    renderPreview();
+  });
+  document.getElementById('usedScaleRow').addEventListener('click', () => {
+    state.usedScale = !state.usedScale;
+    renderCodes();
+    renderPreview();
+  });
+  document.getElementById('applyRecBtn').addEventListener('click', e => {
+    state.kcd = e.target.dataset.rec;
+    state.kcdManual = false;
+    renderCodes();
+    renderStatus();
+    renderPreview();
+    showToast(`${state.kcd} 적용했어요`);
+  });
+
+  ['otherScale', 'comorbCustom'].forEach(id => {
+    document.getElementById(id).addEventListener('input', e => {
+      state[id] = e.target.value;
+      renderPreview();
+    });
+  });
+
+  document.getElementById('allNoExclBtn').addEventListener('click', () => {
+    state.excl = [false, false, false, false, false, false];
+    renderExcl();
+    renderPreview();
+    showToast('배제질환 모두 아니오로 맞췄어요');
+  });
+
+  document.querySelectorAll('.subtab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.divaGroup = btn.dataset.divaGroup;
+      renderDiva();
+    });
+  });
+  document.getElementById('toggleAllDivaBtn').addEventListener('click', () => {
+    state.allDivaOpen = !state.allDivaOpen;
+    const list = state.divaGroup === 'A' ? DIVA_A : DIVA_HI;
+    list.forEach(i => { state.openDiva[i.code] = state.allDivaOpen; });
+    document.getElementById('toggleAllDivaBtn').textContent = state.allDivaOpen ? '모두 접기' : '모두 펼치기';
+    renderDiva();
+  });
+
+  // Func segs
+  document.querySelectorAll('#onsetSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.onsetYes = b.dataset.val === 'yes';
+      renderFunc();
+      renderPreview();
+    });
+  });
+  document.querySelectorAll('#envSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.envYes = b.dataset.val === 'yes';
+      renderFunc();
+      renderPreview();
+    });
+  });
+  document.querySelectorAll('#funcSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.funcYes = b.dataset.val === 'yes';
+      renderFunc();
+      renderPreview();
+    });
+  });
+
+  document.querySelectorAll('#copyModeChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.copyMode = btn.dataset.mode;
+      document.querySelectorAll('#copyModeChips .chip').forEach(b => b.classList.toggle('active', b === btn));
+      renderPreview();
+    });
+  });
+
+  document.getElementById('openCopySheetBtn').addEventListener('click', () => openCopySheet(true));
+  document.getElementById('closeCopyBtn').addEventListener('click', () => {
+    document.getElementById('copyBackdrop').classList.remove('show');
+  });
+  document.getElementById('copyBackdrop').addEventListener('click', e => {
+    if (e.target.id === 'copyBackdrop') e.currentTarget.classList.remove('show');
+  });
+  document.getElementById('selectAllBtn').addEventListener('click', () => {
+    const ta = document.getElementById('copyTextArea');
+    copyTextRobust(ta.value, document.getElementById('selectAllBtn'), ta);
+  });
+
+  // Reset modal
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('resetBackdrop').classList.add('show');
+  });
+  document.getElementById('cancelResetBtn').addEventListener('click', () => {
+    document.getElementById('resetBackdrop').classList.remove('show');
+  });
+  document.getElementById('resetBackdrop').addEventListener('click', e => {
+    if (e.target.id === 'resetBackdrop') e.currentTarget.classList.remove('show');
+  });
+  document.getElementById('confirmResetBtn').addEventListener('click', () => {
+    state = freshState();
+    document.getElementById('diagDate').value = state.diagDate;
+    ['otherScale', 'comorbCustom'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('resetBackdrop').classList.remove('show');
+    renderAll();
+    switchTab('basic');
+    showToast('새 환자로 초기화했어요');
+  });
+}
+
+function renderAll() {
+  document.getElementById('diagDate').value = state.diagDate;
+  renderCodes();
+  renderScales();
+  renderExcl();
+  renderCollateral();
+  renderDiva();
+  renderFunc();
+  renderStatus();
+  renderPreview();
+}
+
+bindEvents();
+renderAll();
+switchTab('basic');
+</script>
+</body>
+</html>
