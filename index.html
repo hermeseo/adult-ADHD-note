@@ -1366,13 +1366,6 @@ const SCALE_DEFS = [
         </div>
       </details>
     `
-  },
-  {
-    key: 'DIVA-5',
-    label: 'DIVA-5',
-    full: 'DIVA-5 (성인 ADHD 진단 면담)',
-    presets: ['시행 완료 (기준 충족)', '성인기 부주의·과잉충동 충족', '성인기 부주의 우세 충족', '성인기 과잉·충동 우세 충족'],
-    placeholder: '예: 성인기 부주의 7/9, 과잉·충동 4/9 / 아동기 부주의 6/9'
   }
 ];
 
@@ -1493,11 +1486,6 @@ function computeScores() {
   else if (aMeet && !hiMeet) { recCode = 'F90.0'; recLabel = '부주의 우세형 추천'; }
   else if (!aMeet && hiMeet) { recCode = 'F90.1'; recLabel = '과잉/충동 우세형 추천'; }
   return { adultA, childA, adultHI, childHI, aMeet, hiMeet, recCode, recLabel };
-}
-
-function getDivaScaleLine() {
-  const s = computeScores();
-  return `DIVA-5(성인기 부주의 ${s.adultA}/9, 과잉·충동 ${s.adultHI}/9 / 아동기 부주의 ${s.childA}/9, 과잉·충동 ${s.childHI}/9)`;
 }
 
 function getScaleSummaryLines() {
